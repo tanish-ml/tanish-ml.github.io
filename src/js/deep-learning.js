@@ -6,17 +6,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
-function revealBody() {
-  requestAnimationFrame(() => {
-    document.body.classList.add("fade-in-loaded");
-  });
-}
-if (document.readyState === "complete") {
-  revealBody();
-} else {
-  window.addEventListener("load", revealBody);
-}
-
 gsap.registerPlugin(ScrollTrigger);
 document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("click", (e) => {
@@ -29,10 +18,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       if (link.hash && link.pathname === window.location.pathname) return;
       e.preventDefault();
-      document.body.classList.remove("fade-in-loaded");
+      document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 500);
+      }, 300);
     }
   });
 });
@@ -165,8 +154,6 @@ function spawnPacket(nodeA, nodeB) {
     ease: "power1.inOut",
     onComplete: () => {
       scene.remove(packet);
-      packet.geometry.dispose();
-      packet.material.dispose();
     },
   });
 }
@@ -346,8 +333,20 @@ window.addEventListener("mousemove", (e) => {
   mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
 });
 
+let disablePostProcessing = window.innerWidth < 768;
+window.addEventListener("fpsDowngrade", () => {
+  disablePostProcessing = true;
+});
+
+let isPaused = document.hidden;
+let rafId = null;
+
 function animate() {
-  requestAnimationFrame(animate);
+  if (isPaused) {
+    rafId = null;
+    return;
+  }
+  rafId = requestAnimationFrame(animate);
   const elapsedTime = clock.getElapsedTime();
 
   // Floating effect for nodes
@@ -365,12 +364,20 @@ function animate() {
   dustMesh.rotation.y = elapsedTime * 0.02;
 
   // Use composer for Bloom effect instead of raw renderer
-  if (window.disablePostProcessing) {
+  if (disablePostProcessing) {
     renderer.render(scene, camera);
   } else {
     composer.render();
   }
 }
+
+document.addEventListener("visibilitychange", () => {
+  isPaused = document.hidden;
+  if (!isPaused && rafId === null) {
+    animate();
+  }
+});
+
 animate();
 
 // Responsive handling

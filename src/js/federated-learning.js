@@ -6,18 +6,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
-function revealBody() {
-  requestAnimationFrame(() => {
-    document.body.classList.add("fade-in-loaded");
-  });
-}
-if (document.readyState === "complete") {
-  revealBody();
-} else {
-  window.addEventListener("load", revealBody);
-}
-
-gsap.registerPlugin(ScrollTrigger);
 document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("click", (e) => {
     const link = e.target.closest("a");
@@ -29,14 +17,15 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       if (link.hash && link.pathname === window.location.pathname) return;
       e.preventDefault();
-      document.body.classList.remove("fade-in-loaded");
+      document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 500);
+      }, 300);
     }
   });
 });
 
+gsap.registerPlugin(ScrollTrigger);
 gsap.defaults({ overwrite: "auto" });
 
 // --- 3D SCENE SETUP ---
@@ -174,7 +163,6 @@ function spawnExternalPacket(colorHex, duration, isHeavy) {
     ease: "power2.in",
     onComplete: () => {
       networkGroup.remove(packet);
-      packet.geometry.dispose();
       packet.material.dispose();
     },
   });
@@ -206,7 +194,6 @@ function spawnInternalPacket(fromServer, colorHex, duration) {
     ease: "power2.inOut",
     onComplete: () => {
       networkGroup.remove(packet);
-      packet.geometry.dispose();
       packet.material.dispose();
     },
   });
@@ -420,9 +407,21 @@ function update3DModel(step) {
     }
   }
 
+let disablePostProcessing = window.innerWidth < 768;
+window.addEventListener("fpsDowngrade", () => {
+  disablePostProcessing = true;
+});
+
+let isPaused = document.hidden;
+let rafId = null;
+
 // --- RENDER LOOP ---
 function animate() {
-  requestAnimationFrame(animate);
+  if (isPaused) {
+    rafId = null;
+    return;
+  }
+  rafId = requestAnimationFrame(animate);
 
   networkGroup.rotation.y += 0.001;
   serverNode.rotation.x += 0.005;
@@ -439,9 +438,7 @@ function animate() {
 
     // Update line positions dynamically so they follow the orbiting nodes
     if (lines[i]) {
-      const pos = lineMaterial.clone(); // Just to reference, actually we need to update geometry
       const positions = lines[i].geometry.attributes.position.array;
-      // First point is (0,0,0) (Server), Second point is edge node
       positions[3] = node.position.x;
       positions[4] = node.position.y;
       positions[5] = node.position.z;
@@ -449,8 +446,20 @@ function animate() {
     }
   });
 
-  composer.render();
+  if (disablePostProcessing) {
+    renderer.render(scene, camera);
+  } else {
+    composer.render();
+  }
 }
+
+document.addEventListener("visibilitychange", () => {
+  isPaused = document.hidden;
+  if (!isPaused && rafId === null) {
+    animate();
+  }
+});
+
 animate();
 
 window.addEventListener("resize", () => {

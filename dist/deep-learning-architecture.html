@@ -8,7 +8,17 @@
       name="description"
       content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix."
     />
-    
+    <meta name="author" content="Tanish Mittal" />
+    <link
+      rel="canonical"
+      href="https://tanish-ml.github.io/deep-learning-architecture.html"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:url"
+      content="https://tanish-ml.github.io/deep-learning-architecture.html"
+    />
     <meta
       property="og:title"
       content="Deep Learning Scrollytelling | Tanish Mittal"
@@ -17,88 +27,71 @@
       property="og:description"
       content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix."
     />
-    
     <meta
-      property="og:url"
+      property="og:image"
+      content="https://tanish-ml.github.io/rsz_image.png"
+    />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta
+      property="twitter:url"
       content="https://tanish-ml.github.io/deep-learning-architecture.html"
     />
     <meta
-      property="og:image"
-      content="https://tanish-ml.github.io/assets/preview.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
+      property="twitter:title"
       content="Deep Learning Scrollytelling | Tanish Mittal"
     />
     <meta
-      name="twitter:description"
+      property="twitter:description"
       content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix."
     />
-    <link
-      rel="canonical"
-      href="https://tanish-ml.github.io/deep-learning-architecture.html"
+    <meta
+      property="twitter:image"
+      content="https://tanish-ml.github.io/rsz_image.png"
     />
-
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Courier+New:wght@400;700&family=Inter:wght@400;700;900&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-
-    <!-- Vanilla Page Fade Logic (Zero Overhead, Zero SPA Bugs) -->
-
-    <script>
-      // Fallback: If ES modules fail to load (e.g., opened via VSCode Live Server without Vite),
-      // ensure the site becomes visible instead of remaining permanently blank.
-      setTimeout(() => {
-        if (
-          document.body &&
-          !document.body.classList.contains("fade-in-loaded")
-        ) {
-          document.body.classList.add("fade-in-loaded");
-          console.error(
-            "ES Modules failed to load. Are you using a static Live Server instead of 'npm run dev'?",
-          );
-        }
-      }, 1000);
-    </script>
-  
-    <meta name="author" content="Tanish Mittal" />
-    <link rel="canonical" href="https://tanish-ml.github.io/deep-learning-architecture.html" />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://tanish-ml.github.io/deep-learning-architecture.html" />
-    <meta property="og:title" content="Deep Learning Scrollytelling | Tanish Mittal" />
-    <meta property="og:description" content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix." />
-    <meta property="og:image" content="https://tanish-ml.github.io/rsz_image.png" />
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://tanish-ml.github.io/deep-learning-architecture.html" />
-    <meta property="twitter:title" content="Deep Learning Scrollytelling | Tanish Mittal" />
-    <meta property="twitter:description" content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix." />
-    <meta property="twitter:image" content="https://tanish-ml.github.io/rsz_image.png" />
-      <script type="module" crossorigin src="/assets/deepLearning-CqNC8mij.js"></script>
-      <link rel="modulepreload" crossorigin href="/assets/adaptive-fps-b15lSVGD.js">
-      <link rel="modulepreload" crossorigin href="/assets/UnrealBloomPass-DtAo4NoQ.js">
-      <link rel="stylesheet" crossorigin href="/assets/deepLearning-Brg1utKg.css">
-    </head>
-    
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <script type="module" crossorigin src="/assets/deepLearning-DQseZDxJ.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/adaptive-fps-b15lSVGD.js">
+    <link rel="modulepreload" crossorigin href="/assets/UnrealBloomPass-DtJsEawU.js">
+    <link rel="modulepreload" crossorigin href="/assets/ScrollTrigger-CiEuWA-R.js">
+    <link rel="stylesheet" crossorigin href="/assets/deepLearning-BhYld2E9.css">
+  </head>
   <body>
-    <nav>
-      <a href="index.html"
-        ><i class="fas fa-arrow-left mr-2"></i>RETURN TO MAIN_FRAME</a
-      >
+    <nav aria-label="Page navigation">
+      <a href="index.html">
+        <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+          />
+        </svg>
+        RETURN TO MAIN_FRAME
+      </a>
     </nav>
 
-    <div id="webgl-container"></div>
+    <div id="webgl-container" aria-hidden="true"></div>
 
-    <div class="scroll-content" id="scroll-container">
+    <main class="scroll-content" id="scroll-container">
       <!-- Step 0: Intro -->
       <div class="step" data-step="0">
         <div class="step-content">
-          <h2>FEED-FORWARD NETWORK</h2>
+          <h1>FEED-FORWARD NETWORK</h1>
           <p>
             Welcome to the core of classical Deep Learning: The Feed-Forward
             Network (FFN). <br /><br />Also known as a Multi-Layer Perceptron
@@ -126,7 +119,7 @@
       <!-- Step 2: Weights & Synapses -->
       <div class="step" data-step="2">
         <div class="step-content">
-          <h2>2 // WEIGHTS & BIASES</h2>
+          <h2>2 // WEIGHTS &amp; BIASES</h2>
           <p>
             Every node connects to the next layer. These connections are
             'Weights'. During training (Backpropagation), the network adjusts
@@ -139,7 +132,7 @@
       <!-- Step 3: Hidden Layers & Activation -->
       <div class="step" data-step="3">
         <div class="step-content">
-          <h2>3 // HIDDEN LAYERS & ReLU</h2>
+          <h2>3 // HIDDEN LAYERS &amp; ReLU</h2>
           <p>
             The nodes sum the weighted inputs. But to learn complex, real-world
             patterns, we must introduce chaos. We pass the sum through a
@@ -166,7 +159,7 @@
       <!-- Step 5: Output Layer -->
       <div class="step" data-step="5">
         <div class="step-content">
-          <h2>5 // OUTPUT & SOFTMAX</h2>
+          <h2>5 // OUTPUT &amp; SOFTMAX</h2>
           <p>
             The final layer condenses the abstraction down to your target
             classes (e.g., "Cat" vs "Dog"). A Softmax function converts the raw
@@ -186,21 +179,10 @@
             calculation on microchips in milliseconds.
           </p>
           <br />
-          <a
-            href="index.html"
-            class="text-[var(--accent)] hover:text-[#ff0055] underline font-mono text-lg mt-4 inline-block"
-            >Return to Portfolio</a
-          >
+          <a href="index.html" class="return-link">Return to Portfolio</a>
         </div>
       </div>
-    </div>
-
-    <!-- Three.js Core -->
-
-    <!-- Three.js Post-Processing for Bloom (Neon Glow) -->
-
-    <!-- GSAP -->
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    </main>
+
   </body>
 </html>

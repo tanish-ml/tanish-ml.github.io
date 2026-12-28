@@ -1,17 +1,6 @@
 import * as d3 from "d3";
 import "/adaptive-fps.js";
 
-function revealBody() {
-  requestAnimationFrame(() => {
-    document.body.classList.add("fade-in-loaded");
-  });
-}
-if (document.readyState === "complete") {
-  revealBody();
-} else {
-  window.addEventListener("load", revealBody);
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("click", (e) => {
     const link = e.target.closest("a");
@@ -23,10 +12,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       if (link.hash && link.pathname === window.location.pathname) return;
       e.preventDefault();
-      document.body.classList.remove("fade-in-loaded");
+      document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 500);
+      }, 300);
     }
   });
 });
