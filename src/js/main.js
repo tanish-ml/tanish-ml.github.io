@@ -1,11 +1,7 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "/adaptive-fps.js";
 import { initWebGL, setScrollVelocity, triggerWarpBurst } from "./webgl-bg.js";
 import { initTerminalCLI, openTerminalCLI } from "./terminal-cli.js";
 import { toggleSFX, playHover, playClick, playWarp } from "./audio-synth.js";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const prefersReducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
@@ -140,6 +136,14 @@ function initNavScrollSpy() {
   };
 
   const update = () => {
+    const atBottom =
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 28;
+    if (atBottom) {
+      setActive(sections[sections.length - 1].id);
+      return;
+    }
+
     const probeY = window.scrollY + Math.min(220, window.innerHeight * 0.28);
     let current = sections[0].id;
     for (const s of sections) {
@@ -194,7 +198,7 @@ function initCopyEmail() {
     }
 
     btn.classList.add("is-copied");
-    if (label) label.textContent = "COPIED ●";
+    if (label) label.textContent = "Copied";
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {
       btn.classList.remove("is-copied");
@@ -240,6 +244,11 @@ function initKeyboardChords() {
       p: () => {
         document
           .getElementById("projects")
+          ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      },
+      x: () => {
+        document
+          .getElementById("experience")
           ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
       },
       e: () => {
@@ -291,99 +300,10 @@ function initPageTransitions() {
   });
 }
 
-function initCursorReticle() {
-  if (prefersReducedMotion || isTouchDevice) return;
-  const cursor = document.getElementById("cyber-cursor");
-  if (!cursor) return;
-
-  cursor.style.display = "block";
-  let targetX = -100;
-  let targetY = -100;
-  let curX = -100;
-  let curY = -100;
-
-  window.addEventListener(
-    "mousemove",
-    (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      const isHover = Boolean(
-        e.target.closest(".interactive, a, button, [role='button']"),
-      );
-      cursor.classList.toggle("is-hover", isHover);
-    },
-    { passive: true },
-  );
-
-  window.addEventListener(
-    "mousedown",
-    () => cursor.classList.add("is-down"),
-    { passive: true },
-  );
-  window.addEventListener(
-    "mouseup",
-    () => cursor.classList.remove("is-down"),
-    { passive: true },
-  );
-
-  const tick = () => {
-    curX += (targetX - curX) * 0.28;
-    curY += (targetY - curY) * 0.28;
-    cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-
-function initScrollTelemetry() {
-  const fill = document.getElementById("circuit-spine-fill");
-  const node = document.getElementById("circuit-spine-node");
-
-  const update = () => {
-    const docHeight =
-      document.documentElement.scrollHeight - window.innerHeight;
-    const progress =
-      docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
-
-    if (fill) {
-      fill.style.transform = `scaleY(${progress.toFixed(4)})`;
-    }
-    if (node && fill && fill.parentElement) {
-      const trackH = fill.parentElement.clientHeight;
-      node.style.transform = `translate3d(0, ${(progress * trackH).toFixed(1)}px, 0)`;
-    }
-  };
-
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update, { passive: true });
-  update();
-}
-
-function initHTMLGSAP() {
-  if (prefersReducedMotion) return;
-
-  gsap.utils
-    .toArray("#explore .lab-bay, #contact .patch-bay")
-    .forEach((el) => {
-      gsap.from(el, {
-        scrollTrigger: {
-          trigger: el,
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-        y: 16,
-        opacity: 0,
-        duration: 0.35,
-        ease: "power2.out",
-      });
-    });
-}
-
 function initDepthChamber() {
   const container = document.getElementById("projects");
   const world = document.getElementById("depth-world");
   const perspectiveEl = document.getElementById("projects-perspective");
-  const currentCounter = document.getElementById("tunnel-current");
   const dots = Array.from(document.querySelectorAll(".tunnel-dot"));
   const slots = Array.from(document.querySelectorAll(".depth-slot")).map(
     (el) => ({
@@ -397,8 +317,8 @@ function initDepthChamber() {
 
   if (!container || !world || slots.length === 0) return;
 
-  const spacing = 950;
-  const maxZ = (slots.length - 1) * spacing; // 6650px for 8 slots
+  const spacing = 820;
+  const maxZ = (slots.length - 1) * spacing; // 5740px for 8 slots
   let lastScrollY = window.scrollY;
   let currentVelocity = 0;
   let currentPerspective = 1200;
@@ -432,6 +352,7 @@ function initDepthChamber() {
     if (perspectiveEl) perspectiveEl.style.perspective = "";
     slots.forEach(({ el }) => {
       el.style.opacity = "1";
+      el.style.zIndex = "";
       el.style.pointerEvents = "auto";
       el.removeAttribute("aria-hidden");
       el.classList.remove("is-active");
@@ -456,7 +377,7 @@ function initDepthChamber() {
 
     const targetPerspective = prefersReducedMotion
       ? 1200
-      : 1200 - speedMag * 340;
+      : 1200 - speedMag * 280;
     currentPerspective += (targetPerspective - currentPerspective) * 0.16;
     if (perspectiveEl) {
       perspectiveEl.style.perspective = `${currentPerspective.toFixed(0)}px`;
@@ -475,7 +396,9 @@ function initDepthChamber() {
     const currentZ = progress * maxZ;
     world.style.transform = `translate3d(0px, 0px, ${currentZ.toFixed(1)}px)`;
 
-    // Strict 1-Hero + 1-Ghost Depth Choreography
+    // Mathematically non-overlapping 3D depth crossfade (spacing = 820px):
+    // Outgoing fades 1 -> 0 over [120, 310]; incoming fades 0 -> 1 over [-470, -140].
+    // Since 310 - (-470) = 780 < 820, two cards can NEVER bleed across each other.
     let closestIdx = 0;
     let closestDist = Infinity;
 
@@ -491,27 +414,20 @@ function initDepthChamber() {
       let isActive = false;
       let pointerEvents = "none";
 
-      if (dz > 280) {
+      if (dz > 310 || dz < -470) {
         opacity = 0;
-      } else if (dz > 180) {
-        opacity = Math.max(0, 1 - (dz - 180) / 100);
-      } else if (dz >= -480) {
+      } else if (dz > 120) {
+        opacity = Math.max(0, 1 - (dz - 120) / 190);
+      } else if (dz >= -140) {
         opacity = 1;
         isActive = true;
         pointerEvents = "auto";
-      } else if (dz >= -1520) {
-        const ghostT = (-480 - dz) / 470;
-        if (dz >= -950) {
-          opacity = 1 - ghostT * 0.72;
-        } else {
-          const tailT = (-950 - dz) / 570;
-          opacity = Math.max(0, 0.28 * (1 - tailT));
-        }
       } else {
-        opacity = 0;
+        opacity = Math.max(0, 1 - (-140 - dz) / 330);
       }
 
       slot.el.style.opacity = opacity.toFixed(3);
+      slot.el.style.zIndex = isActive ? "20" : opacity > 0 ? "10" : "1";
       slot.el.style.pointerEvents = pointerEvents;
       slot.el.setAttribute("aria-hidden", String(!isActive));
       slot.el.classList.toggle("is-active", isActive);
@@ -519,9 +435,6 @@ function initDepthChamber() {
 
     if (closestIdx !== lastActiveIndex) {
       lastActiveIndex = closestIdx;
-      if (currentCounter) {
-        currentCounter.textContent = String(closestIdx + 1).padStart(3, "0");
-      }
       dots.forEach((dot, i) => {
         dot.classList.toggle("active", i === closestIdx);
       });
@@ -606,7 +519,16 @@ function renderLivingASCII() {
 
     const ramp = " .:-=+*#%@";
     const maxIdx = ramp.length - 1;
-    const particles = [];
+    const asciiParticles = [];
+    const edgeParticles = [];
+
+    // Precompute luminance grid for real 3x3 Sobel Edge Scan mode
+    const lumGrid = new Float32Array(cols * rows);
+    for (let i = 0; i < cols * rows; i++) {
+      const p = i * 4;
+      lumGrid[i] =
+        (0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2]) / 255;
+    }
 
     for (let y = 0; y < rows; y++) {
       const ny = y / rows;
@@ -617,7 +539,7 @@ function renderLivingASCII() {
         const g = data[idx + 1];
         const b = data[idx + 2];
 
-        const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const lum = lumGrid[y * cols + x];
         const distBg = Math.hypot(r - bgR, g - bgG, b - bgB) / 255;
         const warmth = (r - b) / 255;
 
@@ -643,38 +565,109 @@ function renderLivingASCII() {
         if (ny > 0.94) edgeFade *= (1 - ny) / 0.06;
         if (edgeFade < 0.18) continue;
 
+        const homeX = x * charW + charW * 0.5;
+        const homeY = y * fontSize + fontSize * 0.5;
+
         const invertedTone = Math.min(
           1,
           Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
         );
         const char = ramp[Math.floor(invertedTone * maxIdx)];
-        if (char === " ") continue;
+        if (char !== " ") {
+          let color = "#8E929B";
+          if (isWarmSkin && lum > 0.48) {
+            color = "#F2F0EA";
+          } else if (distBg > 0.34 && lum > 0.56) {
+            color = "#FF9F1C";
+          } else if (lum < 0.22) {
+            color = "#5A5E68";
+          } else if (isWarmSkin) {
+            color = "#C5C7CE";
+          }
 
-        let color = "#8E929B";
-        if (isWarmSkin && lum > 0.48) {
-          color = "#F2F0EA";
-        } else if (distBg > 0.34 && lum > 0.56) {
-          color = "#FF9F1C";
-        } else if (lum < 0.22) {
-          color = "#5A5E68";
-        } else if (isWarmSkin) {
-          color = "#C5C7CE";
+          asciiParticles.push({
+            char,
+            color,
+            alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
+            homeX,
+            homeY,
+            x: homeX,
+            y: homeY,
+            vx: 0,
+            vy: 0,
+          });
         }
 
-        const homeX = x * charW + charW * 0.5;
-        const homeY = y * fontSize + fontSize * 0.5;
-        particles.push({
-          char,
-          color,
-          alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
-          homeX,
-          homeY,
-          x: homeX,
-          y: homeY,
-          vx: 0,
-          vy: 0,
-        });
+        // 3x3 Sobel gradient for EDGE_SCAN vision mode
+        if (x > 0 && x < cols - 1 && y > 0 && y < rows - 1) {
+          const tl = lumGrid[(y - 1) * cols + (x - 1)];
+          const tc = lumGrid[(y - 1) * cols + x];
+          const tr = lumGrid[(y - 1) * cols + (x + 1)];
+          const ml = lumGrid[y * cols + (x - 1)];
+          const mr = lumGrid[y * cols + (x + 1)];
+          const bl = lumGrid[(y + 1) * cols + (x - 1)];
+          const bc = lumGrid[(y + 1) * cols + x];
+          const br = lumGrid[(y + 1) * cols + (x + 1)];
+
+          const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
+          const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
+          const mag = Math.hypot(gx, gy);
+
+          if (mag > 0.16) {
+            const angle = (Math.atan2(gy, gx) * 180) / Math.PI;
+            const absA = Math.abs(angle);
+            let edgeChar = "+";
+            if (absA < 22.5 || absA > 157.5) edgeChar = "|";
+            else if (absA > 67.5 && absA < 112.5) edgeChar = "-";
+            else if (angle > 0) edgeChar = "/";
+            else edgeChar = "\\";
+
+            edgeParticles.push({
+              char: mag > 0.62 ? "#" : edgeChar,
+              color: mag > 0.42 ? "#FF9F1C" : "#F2F0EA",
+              alpha: Math.min(0.98, edgeFade * (0.4 + mag * 0.7)),
+              homeX,
+              homeY,
+              x: homeX,
+              y: homeY,
+              vx: 0,
+              vy: 0,
+            });
+          } else if (isDarkSubject && (x + y) % 2 === 0) {
+            edgeParticles.push({
+              char: ".",
+              color: "#5A5E68",
+              alpha: 0.35 * edgeFade,
+              homeX,
+              homeY,
+              x: homeX,
+              y: homeY,
+              vx: 0,
+              vy: 0,
+            });
+          }
+        }
       }
+    }
+
+    let edgeMode = false;
+    let particles = asciiParticles;
+
+    const modeBtn = document.getElementById("disp-mode-btn");
+    const modeLabel = modeBtn?.querySelector(".disp-mode-label");
+    if (modeBtn) {
+      modeBtn.addEventListener("click", () => {
+        edgeMode = !edgeMode;
+        particles = edgeMode ? edgeParticles : asciiParticles;
+        modeBtn.setAttribute("aria-pressed", String(edgeMode));
+        if (modeLabel) {
+          modeLabel.textContent = edgeMode
+            ? "Mode: Sobel Edge"
+            : "Mode: ASCII";
+        }
+        playClick();
+        ensureLoop();
+      });
     }
 
     ctx.font = `500 ${fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
@@ -792,11 +785,14 @@ document.addEventListener("DOMContentLoaded", () => {
   initCopyEmail();
   initKeyboardChords();
   initPageTransitions();
-  initCursorReticle();
-  initScrollTelemetry();
-  initHTMLGSAP();
   initDepthChamber();
   renderLivingASCII();
+
+  if (import.meta.env.DEV) {
+    console.info(
+      "Resume PDF note: drop your resume at public/Tanish_Mittal_Resume.pdf so RESUME.PDF links serve it directly.",
+    );
+  }
 
   document.addEventListener("click", (e) => {
     const menu = document.getElementById("sidebar");

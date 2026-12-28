@@ -70,14 +70,24 @@ body.page-leaving {
   stroke: var(--signal-amber, #ff9f1c) !important;
 }
 
+.node {
+  cursor: pointer;
+}
+
 .node rect.label-bg {
   fill: var(--bg-panel, #1b1d21);
   stroke: var(--border-panel, #2e3138);
   stroke-width: 1px;
-  pointer-events: none;
+  pointer-events: all;
+  cursor: pointer;
   transition:
     stroke 140ms var(--ease-mech, cubic-bezier(0.2, 0, 0, 1)),
     fill 140ms var(--ease-mech, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.node:hover rect.label-bg {
+  fill: var(--bg-panel-hover, #22252b);
+  stroke: rgba(255, 159, 28, 0.72);
 }
 
 .node.is-selected rect.label-bg {

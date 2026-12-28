@@ -131,6 +131,16 @@ function buildItems() {
       action: () => navigateToHash("#projects"),
     },
     {
+      id: "nav-experience",
+      group: "Navigation",
+      title: "Go to Experience",
+      meta: "OTH Amberg-Weiden & AI Think Tank",
+      keywords: "experience education field log leadership oth amberg weiden aittank",
+      shortcuts: ["G", "X"],
+      icon: ICONS.nav,
+      action: () => navigateToHash("#experience"),
+    },
+    {
       id: "nav-explore",
       group: "Navigation",
       title: "Go to Explore",
@@ -264,6 +274,17 @@ function buildItems() {
     },
 
     // Actions
+    {
+      id: "act-resume",
+      group: "Actions",
+      title: "Download Resume (PDF)",
+      meta: "Tanish_Mittal_Resume.pdf",
+      keywords: "resume cv pdf download",
+      shortcuts: ["R"],
+      icon: ICONS.repo,
+      href: "/Tanish_Mittal_Resume.pdf",
+      external: false,
+    },
     {
       id: "act-email",
       group: "Actions",
@@ -619,10 +640,8 @@ function buildOverlay() {
   // Hardware Command Deck Header & Search Well
   const headerBar = createEl("div", "cp-header");
   const headerLeft = createEl("div", "cp-header-id");
-  const ledPip = createEl("span", "led-pip is-amber cp-led");
-  ledPip.setAttribute("aria-hidden", "true");
-  const deckLabel = createEl("span", "cp-deck-label", "CMD DECK // SYS.01");
-  headerLeft.append(ledPip, deckLabel);
+  const deckLabel = createEl("span", "cp-deck-label", "Command Palette");
+  headerLeft.append(deckLabel);
 
   const escBtn = createEl("button", "hw-key cp-esc-btn", "ESC");
   escBtn.type = "button";

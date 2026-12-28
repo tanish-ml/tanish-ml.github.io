@@ -394,10 +394,17 @@ function fitTreeToView(duration = 450) {
 
 selectedNodeId = root.id;
 update(root, 0);
-// Wait one frame after initial label pill measurement so getBBox() is exact
+// Re-measure pills after layout and webfont load so getBBox() never under-sizes labels
 requestAnimationFrame(() => {
+  updateLabelPill(g.selectAll("g.node"));
   fitTreeToView(0);
 });
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    updateLabelPill(g.selectAll("g.node"));
+    fitTreeToView(0);
+  });
+}
 updateTerminal(root);
 
 // Wire Zoom HUD Controls
@@ -425,18 +432,34 @@ if (zoomResetBtn) {
 }
 
 function updateLabelPill(nodeGroup) {
-  const padX = 8;
-  const padY = 4;
+  const padX = 11;
+  const padY = 5;
   nodeGroup.each(function () {
     const group = d3.select(this);
     const textEl = group.select("text").node();
     if (!textEl) return;
+
     const bbox = textEl.getBBox();
+    const computedLen =
+      typeof textEl.getComputedTextLength === "function"
+        ? textEl.getComputedTextLength()
+        : bbox.width;
+    const textWidth = Math.max(bbox.width, computedLen);
+    const anchor = textEl.getAttribute("text-anchor");
+    const textX = parseFloat(textEl.getAttribute("x") || "0");
+
+    const rectX =
+      anchor === "end"
+        ? textX - textWidth - padX
+        : anchor === "middle"
+          ? textX - textWidth / 2 - padX
+          : Math.min(bbox.x, textX) - padX;
+
     group
       .select("rect.label-bg")
-      .attr("x", bbox.x - padX)
+      .attr("x", rectX)
       .attr("y", bbox.y - padY)
-      .attr("width", Math.max(bbox.width + padX * 2, 0))
+      .attr("width", Math.max(textWidth + padX * 2, 0))
       .attr("height", Math.max(bbox.height + padY * 2, 0))
       .attr("rx", 2)
       .attr("ry", 2);
