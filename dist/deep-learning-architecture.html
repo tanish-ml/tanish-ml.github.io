@@ -67,11 +67,11 @@
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/deepLearning-DQseZDxJ.js"></script>
+    <script type="module" crossorigin src="/assets/deepLearning-A1Zf3-sK.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/adaptive-fps-b15lSVGD.js">
-    <link rel="modulepreload" crossorigin href="/assets/UnrealBloomPass-DtJsEawU.js">
-    <link rel="modulepreload" crossorigin href="/assets/ScrollTrigger-CiEuWA-R.js">
-    <link rel="stylesheet" crossorigin href="/assets/deepLearning-BhYld2E9.css">
+    <link rel="modulepreload" crossorigin href="/assets/ScrollTrigger-1GpQqcU2.js">
+    <link rel="modulepreload" crossorigin href="/assets/UnrealBloomPass-CA2WzhUz.js">
+    <link rel="stylesheet" crossorigin href="/assets/deepLearning-BlaiPor4.css">
   </head>
   <body>
     <nav aria-label="Page navigation">
@@ -84,6 +84,19 @@
         RETURN TO MAIN_FRAME
       </a>
     </nav>
+
+    <aside class="step-rail" aria-label="Simulation progress">
+      <div class="step-rail-track" aria-hidden="true">
+        <div class="step-rail-fill" id="step-rail-fill"></div>
+      </div>
+      <button type="button" class="step-rail-dot active" data-target="0" aria-label="Jump to Overview" aria-current="step" title="00 // Overview"><span>00</span></button>
+      <button type="button" class="step-rail-dot" data-target="1" aria-label="Jump to Input Layer" title="01 // Input Layer"><span>01</span></button>
+      <button type="button" class="step-rail-dot" data-target="2" aria-label="Jump to Weights and Biases" title="02 // Weights &amp; Biases"><span>02</span></button>
+      <button type="button" class="step-rail-dot" data-target="3" aria-label="Jump to Hidden Layers and ReLU" title="03 // Hidden Layers &amp; ReLU"><span>03</span></button>
+      <button type="button" class="step-rail-dot" data-target="4" aria-label="Jump to Forward Propagation" title="04 // Forward Propagation"><span>04</span></button>
+      <button type="button" class="step-rail-dot" data-target="5" aria-label="Jump to Output and Softmax" title="05 // Output &amp; Softmax"><span>05</span></button>
+      <button type="button" class="step-rail-dot" data-target="6" aria-label="Jump to Simulation Complete" title="06 // Complete"><span>06</span></button>
+    </aside>
 
     <div id="webgl-container" aria-hidden="true"></div>
 
@@ -179,7 +192,12 @@
             calculation on microchips in milliseconds.
           </p>
           <br />
-          <a href="index.html" class="return-link">Return to Portfolio</a>
+          <a href="index.html" class="return-link">
+            <span>RETURN TO PORTFOLIO</span>
+            <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+            </svg>
+          </a>
         </div>
       </div>
     </main>

@@ -1,0 +1,434 @@
+/* Frosted Cyberpunk Terminal CLI Overlay */
+.tcli-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(1, 5, 4, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tcli-overlay[hidden] {
+  display: none;
+}
+
+.tcli-overlay.is-open {
+  opacity: 1;
+}
+
+.tcli-modal {
+  position: relative;
+  width: min(740px, 100%);
+  max-height: min(560px, 84vh);
+  display: flex;
+  flex-direction: column;
+  background: rgba(2, 10, 7, 0.94);
+  background-image: linear-gradient(
+    rgba(0, 255, 204, 0.03) 1px,
+    transparent 1px
+  );
+  background-size: 100% 3px;
+  border: 1px solid rgba(0, 255, 204, 0.45);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 204, 0.12) inset,
+    0 0 38px rgba(0, 255, 204, 0.18),
+    0 24px 64px rgba(0, 0, 0, 0.85);
+  color: #c6f6d5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow: hidden;
+  transform: translateY(14px) scale(0.985);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.tcli-overlay.is-open .tcli-modal {
+  transform: translateY(0) scale(1);
+}
+
+.tcli-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00ffcc, #ff0055, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.tcli-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  background: rgba(2, 8, 6, 0.96);
+  border-bottom: 1px solid rgba(0, 255, 204, 0.24);
+}
+
+.tcli-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.tcli-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ffcc;
+  box-shadow: 0 0 10px #00ffcc;
+  flex-shrink: 0;
+  animation: tcliPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes tcliPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
+.tcli-title {
+  color: #00ffcc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tcli-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.tcli-hint {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: rgba(154, 230, 180, 0.65);
+  border: 1px solid rgba(0, 255, 204, 0.2);
+  border-radius: 4px;
+  padding: 0.12rem 0.4rem;
+}
+
+.tcli-close-btn {
+  background: transparent;
+  color: #ff0055;
+  border: 1px solid rgba(255, 0, 85, 0.45);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.tcli-close-btn:hover,
+.tcli-close-btn:focus-visible {
+  background: rgba(255, 0, 85, 0.18);
+  color: #ffd6e4;
+  box-shadow: 0 0 12px rgba(255, 0, 85, 0.35);
+  outline: none;
+}
+
+.tcli-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid rgba(0, 255, 204, 0.14);
+  background: rgba(2, 8, 6, 0.65);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tcli-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.tcli-chip {
+  flex-shrink: 0;
+  background: rgba(0, 255, 204, 0.06);
+  color: #9ae6b4;
+  border: 1px solid rgba(0, 255, 204, 0.24);
+  border-radius: 4px;
+  padding: 0.22rem 0.58rem;
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.tcli-chip:hover,
+.tcli-chip:focus-visible {
+  color: #020806;
+  background: #00ffcc;
+  border-color: #00ffcc;
+  outline: none;
+}
+
+.tcli-output {
+  flex: 1 1 auto;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 255, 204, 0.35) transparent;
+}
+
+.tcli-output::-webkit-scrollbar {
+  width: 6px;
+}
+
+.tcli-output::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 204, 0.3);
+  border-radius: 999px;
+}
+
+.tcli-banner {
+  padding-bottom: 0.65rem;
+  border-bottom: 1px dashed rgba(0, 255, 204, 0.2);
+}
+
+.tcli-banner-title {
+  color: #00ffcc;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.09em;
+}
+
+.tcli-banner-sub {
+  color: rgba(154, 230, 180, 0.82);
+  font-size: 0.76rem;
+  margin-top: 0.2rem;
+}
+
+.tcli-line {
+  word-break: break-word;
+}
+
+.tcli-echo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tcli-prompt {
+  color: #00ffcc;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tcli-echo-cmd {
+  color: #f0fff4;
+}
+
+.tcli-accent-cyan {
+  color: #00ffcc;
+  font-weight: 700;
+}
+
+.tcli-accent-magenta {
+  color: #ff4d88;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(255, 0, 85, 0.35);
+}
+
+.tcli-error {
+  color: #ff5c8a;
+}
+
+.tcli-muted {
+  color: rgba(154, 230, 180, 0.68);
+}
+
+.tcli-text {
+  color: #c6f6d5;
+}
+
+.tcli-block,
+.tcli-help-grid,
+.tcli-project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tcli-help-row,
+.tcli-kv {
+  display: grid;
+  grid-template-columns: minmax(120px, 165px) 1fr;
+  gap: 0.65rem;
+  align-items: baseline;
+}
+
+.tcli-cmd-tag {
+  color: #00ffcc;
+  font-weight: 700;
+}
+
+.tcli-cmd-desc {
+  color: #c6f6d5;
+}
+
+.tcli-project-row {
+  padding: 0.36rem 0.55rem;
+  border-left: 2px solid rgba(0, 255, 204, 0.32);
+  background: rgba(0, 255, 204, 0.03);
+  border-radius: 0 4px 4px 0;
+}
+
+.tcli-project-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tcli-sys-id {
+  color: #ff4d88;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.tcli-project-desc {
+  color: rgba(198, 246, 213, 0.8);
+  font-size: 0.76rem;
+  margin-top: 0.12rem;
+}
+
+.tcli-link {
+  color: #00ffcc;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0, 255, 204, 0.45);
+  transition: color 0.15s ease, border-color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.tcli-link:hover,
+.tcli-link:focus-visible {
+  color: #ffffff;
+  border-bottom-color: #ff0055;
+  text-shadow: 0 0 10px rgba(0, 255, 204, 0.55);
+  outline: none;
+}
+
+.tcli-project-link {
+  font-weight: 700;
+}
+
+.tcli-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 1rem;
+  background: rgba(2, 8, 6, 0.96);
+  border-top: 1px solid rgba(0, 255, 204, 0.25);
+}
+
+.tcli-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #f0fff4;
+  caret-color: #00ffcc;
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.tcli-input::placeholder {
+  color: rgba(154, 230, 180, 0.38);
+}
+
+@media (max-width: 520px) {
+  .tcli-overlay {
+    padding: 0.65rem;
+    align-items: flex-end;
+  }
+
+  .tcli-modal {
+    width: 100%;
+    max-height: 82vh;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .tcli-header {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .tcli-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  .tcli-hint {
+    display: none;
+  }
+
+  .tcli-chips {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .tcli-output {
+    padding: 0.75rem;
+  }
+
+  .tcli-help-row,
+  .tcli-kv {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .tcli-input-row {
+    padding: 0.65rem 0.75rem;
+    gap: 0.4rem;
+  }
+
+  .tcli-prompt {
+    font-size: 0.72rem;
+  }
+
+  .tcli-input {
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcli-overlay,
+  .tcli-modal {
+    transition: none;
+  }
+
+  .tcli-status-dot {
+    animation: none;
+  }
+}

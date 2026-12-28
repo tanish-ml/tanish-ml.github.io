@@ -287,13 +287,12 @@ const treeData = {
 // --- D3.js 2D TREE LOGIC ---
 
 const container = document.getElementById("tree-container");
-const width = container.clientWidth;
-const height = container.clientHeight;
+let width = container.clientWidth || window.innerWidth;
+let height = container.clientHeight || window.innerHeight;
 
 // Node sizing (vertical and horizontal spacing)
-const dy = width / 6; // Horizontal distance between levels
-const dx = 40; // Vertical distance between nodes
-const margin = { top: 20, right: 120, bottom: 20, left: 100 };
+const dy = Math.max(210, Math.min(280, width / 5.2)); // Horizontal distance between levels
+const dx = 64; // Vertical distance between nodes so hitboxes never overlap
 
 // Initialize Zoom behavior
 const zoom = d3
@@ -316,32 +315,113 @@ const svg = d3
 
 const g = svg.append("g");
 
-// Center the root node on load
-const initialTransform = d3.zoomIdentity
-  .translate(margin.left, height / 2)
-  .scale(1);
-svg.call(zoom.transform, initialTransform);
-
 const tree = d3.tree().nodeSize([dx, dy]);
 const root = d3.hierarchy(treeData);
 
 root.x0 = 0;
 root.y0 = 0;
 
-// Collapse all nodes except the absolute root on initial load
+// Start with level-0 (Tanish Mittal) and level-1 (Technical / Non-Technical Skills) expanded
 root.descendants().forEach((d, i) => {
   d.id = i;
   d._children = d.children; // Save children state
-  if (
-    d.depth &&
-    d.name !== "Technical Skills" &&
-    d.name !== "Non-Technical Skills"
-  ) {
+  if (d.depth >= 2) {
     d.children = null; // Collapse nodes deeper than level 1
   }
 });
 
+function computeFitTransform() {
+  const nodes = root.descendants();
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  nodes.forEach((d) => {
+    if (d.x < minX) minX = d.x;
+    if (d.x > maxX) maxX = d.x;
+    if (d.y < minY) minY = d.y;
+    if (d.y > maxY) maxY = d.y;
+  });
+
+  const padLeft = width < 768 ? 50 : 185;
+  const padRight = width < 768 ? 140 : 260;
+  const padTop = width < 768 ? 130 : 120;
+  const padBottom = width < 768 ? 160 : 110;
+
+  const treeWidth = Math.max(maxY - minY, 1);
+  const treeHeight = Math.max(maxX - minX, 1);
+  const availW = Math.max(width - padLeft - padRight, 200);
+  const availH = Math.max(height - padTop - padBottom, 200);
+
+  const scale = Math.max(
+    0.45,
+    Math.min(1.05, Math.min(availW / treeWidth, availH / treeHeight)),
+  );
+  const centerY = (minY + maxY) / 2;
+  const centerX = (minX + maxX) / 2;
+
+  const tx = padLeft + availW / 2 - centerY * scale;
+  const ty = padTop + availH / 2 - centerX * scale;
+  return d3.zoomIdentity.translate(tx, ty).scale(scale);
+}
+
+function fitTreeToView(duration = 500) {
+  const target = computeFitTransform();
+  if (duration > 0) {
+    svg.transition().duration(duration).call(zoom.transform, target);
+  } else {
+    svg.call(zoom.transform, target);
+  }
+}
+
 update(root);
+fitTreeToView(0);
+updateTerminal(root);
+
+// Wire Zoom HUD Controls
+const zoomInBtn = document.getElementById("zoom-in");
+const zoomOutBtn = document.getElementById("zoom-out");
+const zoomResetBtn = document.getElementById("zoom-reset");
+
+if (zoomInBtn) {
+  zoomInBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    svg.transition().duration(250).call(zoom.scaleBy, 1.25);
+  });
+}
+if (zoomOutBtn) {
+  zoomOutBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    svg.transition().duration(250).call(zoom.scaleBy, 0.8);
+  });
+}
+if (zoomResetBtn) {
+  zoomResetBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    fitTreeToView(500);
+  });
+}
+
+function updateLabelPill(nodeGroup) {
+  const padX = 7;
+  const padY = 3.5;
+  nodeGroup.each(function (d) {
+    const group = d3.select(this);
+    const textEl = group.select("text").node();
+    if (!textEl) return;
+    const bbox = textEl.getBBox();
+    group
+      .select("rect.label-bg")
+      .attr("x", bbox.x - padX)
+      .attr("y", bbox.y - padY)
+      .attr("width", Math.max(bbox.width + padX * 2, 0))
+      .attr("height", Math.max(bbox.height + padY * 2, 0))
+      .attr("rx", 4)
+      .attr("ry", 4)
+      .style("stroke", `${d.data.color}55`);
+  });
+}
 
 function update(source) {
   const duration = 500;
@@ -379,11 +459,11 @@ function update(source) {
       centerNode(d);
       updateTerminal(d);
     });
-  // Add invisible oversized Hitbox for massive click area
+  // Add invisible hitbox sized so adjacent nodes (dx=64) never overlap
   nodeEnter
     .append("circle")
     .attr("class", "hitbox")
-    .attr("r", 35)
+    .attr("r", 26)
     .style("fill", "transparent")
     .style("cursor", "pointer");
 
@@ -395,17 +475,31 @@ function update(source) {
     .style("fill", (d) => (d._children ? d.data.color : "#010302"))
     .style("stroke", (d) => d.data.color);
 
+  // Dark rounded pill backing behind node text labels
+  nodeEnter
+    .append("rect")
+    .attr("class", "label-bg")
+    .style("opacity", 1e-6);
+
   // Add Text labels
   nodeEnter
     .append("text")
     .attr("dy", ".35em")
-    .attr("x", (d) => (d._children && !d.children ? -13 : 13)) // Left if closed, Right if open
-    .attr("text-anchor", (d) => (d._children && !d.children ? "end" : "start"))
+    .attr("x", (d) => (d.children ? -14 : 14)) // Left if expanded, Right if collapsed/leaf
+    .attr("text-anchor", (d) => (d.children ? "end" : "start"))
     .text((d) => d.data.name)
     .style("fill-opacity", 1e-6)
-    .style("fill", (d) => (d.data.color === "#ffffff" ? "#ffffff" : "#e0e0e0"));
+    .style("fill", (d) => (d.data.color === "#ffffff" ? "#ffffff" : "#e8f5f0"));
 
   const nodeUpdate = nodeEnter.merge(node);
+
+  // Update text alignment and pill backing synchronously so dimensions are accurate
+  nodeUpdate
+    .select("text")
+    .attr("x", (d) => (d.children ? -14 : 14))
+    .attr("text-anchor", (d) => (d.children ? "end" : "start"));
+
+  updateLabelPill(nodeUpdate);
 
   // Transition to the proper position for the node
   nodeUpdate
@@ -416,18 +510,15 @@ function update(source) {
   // Update the node attributes and style
   nodeUpdate
     .select("circle.visual-node")
-    .attr("r", 6)
+    .attr("r", 6.5)
     .style("fill", (d) =>
       d._children && !d.children ? d.data.color : "#010302",
     )
     .style("stroke", (d) => d.data.color)
     .style("stroke-width", (d) => (d._children && !d.children ? "0px" : "2px")); // Solid if closed, hollow if open
 
-  nodeUpdate
-    .select("text")
-    .attr("x", (d) => (d._children && !d.children ? -13 : 13))
-    .attr("text-anchor", (d) => (d._children && !d.children ? "end" : "start"))
-    .style("fill-opacity", 1);
+  nodeUpdate.select("rect.label-bg").transition().duration(duration).style("opacity", 1);
+  nodeUpdate.select("text").transition().duration(duration).style("fill-opacity", 1);
 
   // Remove exiting nodes
   const nodeExit = node
@@ -438,6 +529,7 @@ function update(source) {
     .remove();
 
   nodeExit.select("circle.visual-node").attr("r", 1e-6);
+  nodeExit.select("rect.label-bg").style("opacity", 1e-6);
   nodeExit.select("text").style("fill-opacity", 1e-6);
 
   // --- LINKS ---
@@ -521,11 +613,24 @@ function updateTerminal(d) {
 // --- PARTICLE FIELD LOGIC (Reacts to D3 Nodes) ---
 const canvas = document.getElementById("particle-canvas");
 const ctx = canvas.getContext("2d");
-let pWidth = (canvas.width = window.innerWidth);
-let pHeight = (canvas.height = window.innerHeight);
+let pWidth = window.innerWidth;
+let pHeight = window.innerHeight;
+
+function sizeParticleCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  pWidth = window.innerWidth;
+  pHeight = window.innerHeight;
+  canvas.width = Math.floor(pWidth * dpr);
+  canvas.height = Math.floor(pHeight * dpr);
+  canvas.style.width = `${pWidth}px`;
+  canvas.style.height = `${pHeight}px`;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+sizeParticleCanvas();
 
 const particles = [];
-const numParticles = 350;
+const numParticles = 320;
 
 // Adaptive performance: cut particles by 50%
 const limit = window.reduceParticles
@@ -537,7 +642,7 @@ for (let i = 0; i < limit; i++) {
     y: Math.random() * pHeight,
     vx: (Math.random() - 0.5) * 0.5,
     vy: (Math.random() - 0.5) * 0.5,
-    baseRadius: Math.random() * 2 + 1,
+    baseRadius: Math.random() * 1.8 + 0.8,
   });
 }
 
@@ -545,7 +650,14 @@ window.addEventListener("fpsDowngrade", () => {
   window.reduceParticles = true;
 });
 
+let isPaused = document.hidden;
+let particleRafId = null;
+
 function animateParticles() {
+  if (isPaused) {
+    particleRafId = null;
+    return;
+  }
   ctx.clearRect(0, 0, pWidth, pHeight);
 
   // Get current D3 zoom transform
@@ -554,22 +666,18 @@ function animateParticles() {
   const tx = transform.x;
   const ty = transform.y;
 
-  // Extract visible node screen coordinates purely from memory
-  const visibleNodes = root.descendants().filter((d) => {
-    // Ensure it's currently rendered (not collapsed away)
-    // Actually, d3 tree doesn't remove descendants from root.descendants(),
-    // wait, root.descendants() gets all. D3 standard update(root) only creates DOM for linked nodes.
-    // Let's grab the actual DOM nodes bound data using D3!
-    return true;
-  });
-
-  // To be perfectly accurate with what's visible, we grab the currently bound data array from the SVG:
+  // Grab the currently bound visible node data from the SVG
   const activeNodesData = [];
   svg.selectAll("g.node").each(function (d) {
     activeNodesData.push(d);
   });
 
-  particles.forEach((p) => {
+  const maxCount = window.reduceParticles
+    ? Math.floor(particles.length / 2)
+    : particles.length;
+
+  for (let i = 0; i < maxCount; i++) {
+    const p = particles[i];
     // Normal wandering movement
     p.x += p.vx;
     p.y += p.vy;
@@ -585,20 +693,19 @@ function animateParticles() {
     let repulseY = 0;
 
     activeNodesData.forEach((d) => {
-      // Calculate screen position of the D3 node
       const screenX = d.y * scale + tx;
       const screenY = d.x * scale + ty;
 
-      const dx = p.x - screenX;
-      const dy = p.y - screenY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
+      const ddx = p.x - screenX;
+      const ddy = p.y - screenY;
+      const distance = Math.sqrt(ddx * ddx + ddy * ddy);
 
-      const repelRadius = 150 * scale; // Repulsion field scales with zoom
+      const repelRadius = 150 * scale;
 
       if (distance < repelRadius && distance > 0) {
         const force = (repelRadius - distance) / repelRadius;
-        repulseX += (dx / distance) * force * 5;
-        repulseY += (dy / distance) * force * 5;
+        repulseX += (ddx / distance) * force * 5;
+        repulseY += (ddy / distance) * force * 5;
 
         // Draw connecting energy tether if very close
         if (distance < repelRadius * 0.6) {
@@ -619,24 +726,34 @@ function animateParticles() {
     // Draw Particle
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.baseRadius, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
     ctx.fill();
-  });
+  }
 
-  requestAnimationFrame(animateParticles);
+  particleRafId = requestAnimationFrame(animateParticles);
 }
+
+document.addEventListener("visibilitychange", () => {
+  isPaused = document.hidden;
+  if (!isPaused && particleRafId === null) {
+    animateParticles();
+  }
+});
 
 animateParticles();
 
-// Update canvas resize handler
-window.addEventListener("resize", () => {
-  pWidth = canvas.width = window.innerWidth;
-  pHeight = canvas.height = window.innerHeight;
-});
-
 // Handle Window Resize properly
 window.addEventListener("resize", () => {
-  const newWidth = container.clientWidth;
-  const newHeight = container.clientHeight;
-  svg.attr("width", newWidth).attr("height", newHeight);
+  const prevW = pWidth || 1;
+  const prevH = pHeight || 1;
+  sizeParticleCanvas();
+
+  particles.forEach((p) => {
+    p.x = (p.x / prevW) * pWidth;
+    p.y = (p.y / prevH) * pHeight;
+  });
+
+  width = container.clientWidth || window.innerWidth;
+  height = container.clientHeight || window.innerHeight;
+  svg.attr("width", width).attr("height", height);
 });

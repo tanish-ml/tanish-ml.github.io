@@ -92,16 +92,46 @@
           </a>
         </div>
 
+        <div id="zoom-controls" aria-label="Zoom controls">
+          <button
+            type="button"
+            id="zoom-in"
+            class="zoom-btn"
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            id="zoom-out"
+            class="zoom-btn"
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            &minus;
+          </button>
+          <button
+            type="button"
+            id="zoom-reset"
+            class="zoom-btn zoom-btn-reset"
+            aria-label="Reset zoom and center view"
+            title="Reset view"
+          >
+            Reset
+          </button>
+        </div>
+
         <div id="nav-helper">
           &gt; Mouse Scroll: Zoom<br />
           &gt; Click &amp; Drag: Pan Camera<br />
           &gt; Node Click: Expand / Collapse branch
         </div>
 
-        <div id="terminal-popup" aria-live="polite">
-          <div id="terminal-title">AWAITING INPUT</div>
+        <div id="terminal-popup" class="visible" aria-live="polite">
+          <div id="terminal-title">&gt; Tanish Mittal</div>
           <div id="terminal-desc">
-            Select a node from the network to view detailed telemetry.
+            Core System. Architecting Intelligence at the Edge.
           </div>
         </div>
       </div>

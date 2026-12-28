@@ -104,13 +104,16 @@ layers.forEach((layer, layerIdx) => {
   }
 });
 
-// Build Connections (Synapses)
-const lineMaterial = new THREE.LineBasicMaterial({
-  color: 0xffffff,
-  transparent: true,
-  opacity: 0.02,
-  blending: THREE.AdditiveBlending,
-});
+// Build Connections (Synapses) — 3 shared materials (no lineMaterial.clone())
+const layerLineMaterials = [0, 1, 2].map(
+  () =>
+    new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.04,
+      blending: THREE.AdditiveBlending,
+    }),
+);
 
 for (let l = 0; l < layerMeshes.length - 1; l++) {
   const currentLayer = layerMeshes[l];
@@ -122,7 +125,7 @@ for (let l = 0; l < layerMeshes.length - 1; l++) {
 
       const points = [nodeA.position, nodeB.position];
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
-      const line = new THREE.Line(geometry, lineMaterial.clone());
+      const line = new THREE.Line(geometry, layerLineMaterials[l]);
 
       scene.add(line);
       lines.push({
@@ -180,16 +183,46 @@ scene.add(dustMesh);
 let currentStep = 0;
 let propagationInterval;
 const steps = document.querySelectorAll(".step");
+const railDots = document.querySelectorAll(".step-rail-dot");
+const railFill = document.getElementById("step-rail-fill");
+
+function syncStepRail(stepIndex) {
+  const total = Math.max(steps.length - 1, 1);
+  if (railFill) {
+    railFill.style.height = `${Math.min(Math.max(stepIndex / total, 0), 1) * 100}%`;
+  }
+  railDots.forEach((dot) => {
+    const target = parseInt(dot.getAttribute("data-target"), 10);
+    const isActive = target === stepIndex;
+    dot.classList.toggle("active", isActive);
+    if (isActive) {
+      dot.setAttribute("aria-current", "step");
+    } else {
+      dot.removeAttribute("aria-current");
+    }
+  });
+}
+
+railDots.forEach((dot) => {
+  dot.addEventListener("click", () => {
+    const targetIdx = parseInt(dot.getAttribute("data-target"), 10);
+    const targetEl = document.querySelector(`.step[data-step="${targetIdx}"]`);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+});
 
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
-        const stepIndex = parseInt(entry.target.getAttribute("data-step"));
+        const stepIndex = parseInt(entry.target.getAttribute("data-step"), 10);
         if (currentStep !== stepIndex) {
-          steps[currentStep].classList.remove("active");
+          if (steps[currentStep]) steps[currentStep].classList.remove("active");
           currentStep = stepIndex;
           entry.target.classList.add("active");
+          syncStepRail(currentStep);
           update3DModel(currentStep);
         }
       }
@@ -199,7 +232,11 @@ const observer = new IntersectionObserver(
 );
 
 steps.forEach((step) => observer.observe(step));
-setTimeout(() => steps[0].classList.add("active"), 500);
+if (steps[0]) {
+  steps[0].classList.add("active");
+  syncStepRail(0);
+  update3DModel(0);
+}
 
 // --- ANIMATIONS & STATE MACHINE ---
 gsap.defaults({ overwrite: "auto" });
@@ -231,10 +268,10 @@ function update3DModel(step) {
     node.material.opacity = 0.15;
     node.scale.set(1, 1, 1);
   });
-  // Reset lines
-  lines.forEach((obj) => {
-    gsap.killTweensOf(obj.line.material);
-    obj.line.material.opacity = 0.05;
+  // Reset lines via shared per-layer materials
+  layerLineMaterials.forEach((mat) => {
+    gsap.killTweensOf(mat);
+    mat.opacity = 0.05;
   });
 
   if (step === 0) {
@@ -245,14 +282,15 @@ function update3DModel(step) {
   } else if (step === 1) {
     layerMeshes[0].forEach((n) => (n.material.opacity = 0.5));
     layerMeshes[1].forEach((n) => (n.material.opacity = 0.5));
-    lines.forEach((obj) => {
-      if (obj.layerIndex === 0) gsap.to(obj.line.material, { opacity: 0.4, duration: 1 });
-    });
+    gsap.to(layerLineMaterials[0], { opacity: 0.4, duration: 1 });
   } else if (step === 2) {
-    lines.forEach((obj) => {
-      if (Math.random() > 0.5) {
-        gsap.to(obj.line.material, { opacity: 0.5, duration: 0.2, yoyo: true, repeat: -1 });
-      }
+    layerLineMaterials.forEach((mat, idx) => {
+      gsap.to(mat, {
+        opacity: 0.45,
+        duration: 0.3 + idx * 0.12,
+        yoyo: true,
+        repeat: -1,
+      });
     });
   } else if (step === 3) {
     layerMeshes[0].forEach((n) => (n.material.opacity = 0.8));
@@ -279,7 +317,7 @@ function update3DModel(step) {
     });
   } else if (step === 6) {
     nodes.forEach((n) => (n.material.opacity = 0.3));
-    lines.forEach((obj) => (obj.line.material.opacity = 0.1));
+    layerLineMaterials.forEach((mat) => (mat.opacity = 0.1));
     propagationInterval = setInterval(() => {
       let l = Math.floor(Math.random() * 3);
       let from = Math.floor(Math.random() * layerMeshes[l].length);
@@ -303,9 +341,7 @@ function update3DModel(step) {
       gsap.to(node.material, { opacity: 1.0, duration: 0.5 });
       gsap.to(node.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 0.5 });
     });
-    lines.forEach((obj) => {
-      if (obj.layerIndex === 2) gsap.to(obj.line.material, { opacity: 0.3, duration: 1 });
-    });
+    gsap.to(layerLineMaterials[2], { opacity: 0.3, duration: 1 });
   } else if (step === 9) {
     layerMeshes[3].forEach((node, idx) => {
       let isWinner = idx === 2;

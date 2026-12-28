@@ -73,13 +73,18 @@ body.page-leaving {
   filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
 }
 
+.node rect.label-bg {
+  fill: rgba(1, 5, 4, 0.9);
+  stroke: rgba(0, 255, 204, 0.28);
+  stroke-width: 1px;
+  pointer-events: none;
+}
+
 .node text {
   font-family: "Courier New", ui-monospace, monospace;
-  font-size: 14px;
-  fill: #e0e0e0;
-  text-shadow:
-    0 0 8px rgba(0, 0, 0, 1),
-    0 0 3px rgba(0, 0, 0, 1);
+  font-size: 13px;
+  font-weight: 600;
+  fill: #e8f5f0;
   pointer-events: none;
 }
 
@@ -188,6 +193,55 @@ p.subtitle {
   line-height: 1.5;
 }
 
+/* Zoom HUD Controls */
+#zoom-controls {
+  position: absolute;
+  top: 5.5rem;
+  right: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.zoom-btn {
+  width: 44px;
+  height: 38px;
+  background: rgba(1, 5, 4, 0.86);
+  border: 1px solid rgba(0, 255, 204, 0.38);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 1.15rem;
+  font-weight: bold;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zoom-btn-reset {
+  width: auto;
+  height: 32px;
+  padding: 0 0.65rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.zoom-btn:hover,
+.zoom-btn:focus-visible {
+  color: #010302;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(0, 255, 204, 0.45);
+  outline: none;
+}
+
 /* Navigation Helper */
 #nav-helper {
   position: absolute;
@@ -214,6 +268,21 @@ p.subtitle {
     bottom: 1rem;
     right: 1rem;
     width: calc(100vw - 2rem);
+  }
+  #zoom-controls {
+    top: 1rem;
+    right: 1rem;
+    flex-direction: row;
+    align-items: center;
+  }
+  .zoom-btn {
+    width: 36px;
+    height: 34px;
+    font-size: 1rem;
+  }
+  .zoom-btn-reset {
+    height: 34px;
+    padding: 0 0.5rem;
   }
   #nav-helper {
     display: none;
