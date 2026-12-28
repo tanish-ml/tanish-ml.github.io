@@ -325,7 +325,7 @@ function initDepthChamber() {
   let lastActiveIndex = -1;
   let rafRunning = true;
 
-  const isMobile = () => window.innerWidth <= 768;
+  const isMobile = () => window.innerWidth <= 820;
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
@@ -461,8 +461,9 @@ function initDepthChamber() {
 }
 
 /**
- * Interactive ASCII Silhouette Portrait
- * - Palette: Bone-white (#F2F0EA), Cool Gray (#8E929B), Phosphor Amber (#FF9F1C)
+ * High-Resolution Interactive ASCII & Sobel Edge Silhouette Portrait
+ * - Samples full-res portrait source off-screen for fine facial & glass detail
+ * - Palette: Bone-white (#F2F0EA), Cool Gray (#8E929B), Warm Amber (#FF9F1C)
  * - Cursor-reactive spring physics (0ms idle CPU when settled)
  */
 function renderLivingASCII() {
@@ -473,7 +474,7 @@ function renderLivingASCII() {
 
   const img = new Image();
   img.onload = () => {
-    const cols = 78;
+    const cols = 116;
     const aspect = img.height / img.width;
     const rows = Math.floor(cols * aspect * 0.62);
 
@@ -481,6 +482,8 @@ function renderLivingASCII() {
     offCanvas.width = cols;
     offCanvas.height = rows;
     const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+    offCtx.imageSmoothingEnabled = true;
+    offCtx.imageSmoothingQuality = "high";
     offCtx.drawImage(img, 0, 0, cols, rows);
     const data = offCtx.getImageData(0, 0, cols, rows).data;
 
@@ -489,7 +492,7 @@ function renderLivingASCII() {
       let gSum = 0;
       let bSum = 0;
       let count = 0;
-      const sampleRows = Math.max(4, Math.floor(rows * 0.14));
+      const sampleRows = Math.max(6, Math.floor(rows * 0.14));
       for (let y = 0; y < sampleRows; y++) {
         for (let x = 0; x < cols; x++) {
           if (x > cols * 0.18 && x < cols * 0.82) continue;
@@ -507,27 +510,49 @@ function renderLivingASCII() {
 
     const [bgR, bgG, bgB] = sampleBg();
 
-    const width = 560;
+    const width = 760;
     const fontSize = width / (cols * 0.62);
     const charW = fontSize * 0.62;
     const height = Math.ceil(rows * fontSize);
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = Math.ceil(width * dpr);
     canvas.height = Math.ceil(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const ramp = " .:-=+*#%@";
+    const ramp = " .'`^\",:;~-+*x=#%@";
     const maxIdx = ramp.length - 1;
     const asciiParticles = [];
     const edgeParticles = [];
 
-    // Precompute luminance grid for real 3x3 Sobel Edge Scan mode
+    // Luminance grid + lightweight 3x3 Gaussian denoise for crisp Sobel edges
     const lumGrid = new Float32Array(cols * rows);
     for (let i = 0; i < cols * rows; i++) {
       const p = i * 4;
       lumGrid[i] =
         (0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2]) / 255;
+    }
+
+    const smoothLum = new Float32Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
+        if (x === 0 || x === cols - 1 || y === 0 || y === rows - 1) {
+          smoothLum[i] = lumGrid[i];
+          continue;
+        }
+        smoothLum[i] =
+          (lumGrid[(y - 1) * cols + (x - 1)] +
+            2 * lumGrid[(y - 1) * cols + x] +
+            lumGrid[(y - 1) * cols + (x + 1)] +
+            2 * lumGrid[y * cols + (x - 1)] +
+            4 * lumGrid[i] +
+            2 * lumGrid[y * cols + (x + 1)] +
+            lumGrid[(y + 1) * cols + (x - 1)] +
+            2 * lumGrid[(y + 1) * cols + x] +
+            lumGrid[(y + 1) * cols + (x + 1)]) /
+          16;
+      }
     }
 
     for (let y = 0; y < rows; y++) {
@@ -550,45 +575,45 @@ function renderLivingASCII() {
           Math.pow((nx - 0.44) / 0.46, 2) + Math.pow((ny - 0.94) / 0.44, 2) <
             1.0;
 
-        const isDarkSubject = lum < 0.46 && (inHead < 1.35 || inShoulders);
-        const isWarmSkin = warmth > 0.08 && lum > 0.2 && inHead < 1.05;
-        const isHighContrastFeature = distBg > 0.22 && (inHead < 1.2 || inShoulders);
+        const isDarkSubject = lum < 0.48 && (inHead < 1.35 || inShoulders);
+        const isWarmSkin = warmth > 0.06 && lum > 0.18 && inHead < 1.08;
+        const isHighContrastFeature = distBg > 0.2 && (inHead < 1.25 || inShoulders);
 
         if (!isDarkSubject && !isWarmSkin && !isHighContrastFeature) {
           continue;
         }
 
         let edgeFade = 1;
-        if (ny < 0.14) edgeFade *= ny / 0.14;
-        if (nx < 0.04) edgeFade *= nx / 0.04;
-        if (nx > 0.96) edgeFade *= (1 - nx) / 0.04;
-        if (ny > 0.94) edgeFade *= (1 - ny) / 0.06;
-        if (edgeFade < 0.18) continue;
+        if (ny < 0.12) edgeFade *= ny / 0.12;
+        if (nx < 0.03) edgeFade *= nx / 0.03;
+        if (nx > 0.97) edgeFade *= (1 - nx) / 0.03;
+        if (ny > 0.95) edgeFade *= (1 - ny) / 0.05;
+        if (edgeFade < 0.15) continue;
 
         const homeX = x * charW + charW * 0.5;
         const homeY = y * fontSize + fontSize * 0.5;
 
-        const invertedTone = Math.min(
-          1,
-          Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
-        );
-        const char = ramp[Math.floor(invertedTone * maxIdx)];
+        const tonal = isWarmSkin
+          ? 0.42 + lum * 0.58
+          : 0.96 - lum * 0.92;
+        const clampedTone = Math.min(1, Math.max(0, tonal));
+        const char = ramp[Math.floor(clampedTone * maxIdx)];
         if (char !== " ") {
           let color = "#8E929B";
-          if (isWarmSkin && lum > 0.48) {
+          if (isWarmSkin && lum > 0.46) {
             color = "#F2F0EA";
-          } else if (distBg > 0.34 && lum > 0.56) {
+          } else if (distBg > 0.34 && lum > 0.52) {
             color = "#FF9F1C";
-          } else if (lum < 0.22) {
-            color = "#5A5E68";
+          } else if (lum < 0.2) {
+            color = "#636874";
           } else if (isWarmSkin) {
-            color = "#C5C7CE";
+            color = "#D5D7DE";
           }
 
           asciiParticles.push({
             char,
             color,
-            alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
+            alpha: Math.min(0.98, edgeFade * (0.48 + clampedTone * 0.52)),
             homeX,
             homeY,
             x: homeX,
@@ -598,22 +623,22 @@ function renderLivingASCII() {
           });
         }
 
-        // 3x3 Sobel gradient for EDGE_SCAN vision mode
+        // High-res 3x3 Sobel gradient on Gaussian-smoothed luminance
         if (x > 0 && x < cols - 1 && y > 0 && y < rows - 1) {
-          const tl = lumGrid[(y - 1) * cols + (x - 1)];
-          const tc = lumGrid[(y - 1) * cols + x];
-          const tr = lumGrid[(y - 1) * cols + (x + 1)];
-          const ml = lumGrid[y * cols + (x - 1)];
-          const mr = lumGrid[y * cols + (x + 1)];
-          const bl = lumGrid[(y + 1) * cols + (x - 1)];
-          const bc = lumGrid[(y + 1) * cols + x];
-          const br = lumGrid[(y + 1) * cols + (x + 1)];
+          const tl = smoothLum[(y - 1) * cols + (x - 1)];
+          const tc = smoothLum[(y - 1) * cols + x];
+          const tr = smoothLum[(y - 1) * cols + (x + 1)];
+          const ml = smoothLum[y * cols + (x - 1)];
+          const mr = smoothLum[y * cols + (x + 1)];
+          const bl = smoothLum[(y + 1) * cols + (x - 1)];
+          const bc = smoothLum[(y + 1) * cols + x];
+          const br = smoothLum[(y + 1) * cols + (x + 1)];
 
           const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
           const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
           const mag = Math.hypot(gx, gy);
 
-          if (mag > 0.16) {
+          if (mag > 0.11) {
             const angle = (Math.atan2(gy, gx) * 180) / Math.PI;
             const absA = Math.abs(angle);
             let edgeChar = "+";
@@ -622,10 +647,16 @@ function renderLivingASCII() {
             else if (angle > 0) edgeChar = "/";
             else edgeChar = "\\";
 
+            let glyph = edgeChar;
+            if (mag > 0.52) glyph = "#";
+            else if (mag > 0.34 && (edgeChar === "-" || edgeChar === "|")) {
+              glyph = edgeChar === "-" ? "=" : "|";
+            }
+
             edgeParticles.push({
-              char: mag > 0.62 ? "#" : edgeChar,
-              color: mag > 0.42 ? "#FF9F1C" : "#F2F0EA",
-              alpha: Math.min(0.98, edgeFade * (0.4 + mag * 0.7)),
+              char: glyph,
+              color: mag > 0.3 ? "#FF9F1C" : mag > 0.19 ? "#F2F0EA" : "#9DA2AD",
+              alpha: Math.min(0.98, edgeFade * (0.42 + mag * 1.15)),
               homeX,
               homeY,
               x: homeX,
@@ -633,11 +664,11 @@ function renderLivingASCII() {
               vx: 0,
               vy: 0,
             });
-          } else if (isDarkSubject && (x + y) % 2 === 0) {
+          } else if (isDarkSubject && (x + y) % 3 === 0) {
             edgeParticles.push({
               char: ".",
-              color: "#5A5E68",
-              alpha: 0.35 * edgeFade,
+              color: "#555A66",
+              alpha: 0.3 * edgeFade,
               homeX,
               homeY,
               x: homeX,
@@ -650,25 +681,38 @@ function renderLivingASCII() {
       }
     }
 
-    let edgeMode = false;
     let particles = asciiParticles;
 
-    const modeBtn = document.getElementById("disp-mode-btn");
-    const modeLabel = modeBtn?.querySelector(".disp-mode-label");
-    if (modeBtn) {
-      modeBtn.addEventListener("click", () => {
-        edgeMode = !edgeMode;
-        particles = edgeMode ? edgeParticles : asciiParticles;
-        modeBtn.setAttribute("aria-pressed", String(edgeMode));
-        if (modeLabel) {
-          modeLabel.textContent = edgeMode
-            ? "Mode: Sobel Edge"
-            : "Mode: ASCII";
-        }
-        playClick();
-        ensureLoop();
+    const portraitCard = document.getElementById("portrait-card");
+    const dispHint = document.getElementById("disp-hint");
+    const modeButtons = Array.from(
+      document.querySelectorAll("[data-portrait-mode]"),
+    );
+
+    const setPortraitMode = (mode) => {
+      if (portraitCard) portraitCard.dataset.mode = mode;
+      modeButtons.forEach((btn) => {
+        const active = btn.dataset.portraitMode === mode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
       });
-    }
+      if (dispHint) {
+        dispHint.textContent =
+          mode === "edge"
+            ? "Sobel edge filter, move cursor"
+            : "Spring ASCII, move cursor";
+      }
+      particles = mode === "edge" ? edgeParticles : asciiParticles;
+      ensureLoop();
+    };
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.dataset.portraitMode || "ascii";
+        playClick();
+        setPortraitMode(nextMode);
+      });
+    });
 
     ctx.font = `500 ${fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textAlign = "center";
@@ -679,7 +723,7 @@ function renderLivingASCII() {
 
     const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
-      const radius = 84;
+      const radius = 104;
       const radiusSq = radius * radius;
       let maxMotion = 0;
 
@@ -692,7 +736,7 @@ function renderLivingASCII() {
           const dSq = dx * dx + dy * dy;
           if (dSq < radiusSq && dSq > 0.01) {
             const d = Math.sqrt(dSq);
-            const force = (1 - d / radius) * 2.15;
+            const force = (1 - d / radius) * 2.4;
             p.vx += (dx / d) * force;
             p.vy += (dy / d) * force;
           }
@@ -773,8 +817,27 @@ function renderLivingASCII() {
       );
     }
   };
-  img.onerror = () => console.error("Failed to load ascii-portrait.webp");
-  img.src = "/ascii-portrait.webp";
+  img.onerror = () => console.error("Failed to load portrait source");
+  img.src = "/rsz_image.png";
+}
+
+function initLiveClock() {
+  const clockEl = document.getElementById("bavaria-clock");
+  if (!clockEl) return;
+
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZoneName: "short",
+  });
+
+  const update = () => {
+    clockEl.textContent = formatter.format(new Date());
+  };
+  update();
+  setInterval(update, 30000);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -787,6 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initPageTransitions();
   initDepthChamber();
   renderLivingASCII();
+  initLiveClock();
 
   if (import.meta.env.DEV) {
     console.info(

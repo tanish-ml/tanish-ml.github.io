@@ -461,8 +461,8 @@ function updateLabelPill(nodeGroup) {
       .attr("y", bbox.y - padY)
       .attr("width", Math.max(textWidth + padX * 2, 0))
       .attr("height", Math.max(bbox.height + padY * 2, 0))
-      .attr("rx", 2)
-      .attr("ry", 2);
+      .attr("rx", 8)
+      .attr("ry", 8);
   });
 }
 

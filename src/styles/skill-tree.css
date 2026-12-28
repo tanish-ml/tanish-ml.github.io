@@ -6,6 +6,14 @@
   box-sizing: border-box;
 }
 
+:root {
+  --radius-pill: 999px;
+  --radius-card: 20px;
+  --radius-btn: 12px;
+  --border-soft: rgba(242, 240, 234, 0.1);
+  --border-hover: rgba(242, 240, 234, 0.22);
+}
+
 html {
   background-color: var(--bg-canvas, #0e0f11);
 }
@@ -39,10 +47,11 @@ body.page-leaving {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-image:
-    linear-gradient(to right, rgba(42, 42, 46, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(42, 42, 46, 0.28) 1px, transparent 1px);
-  background-size: 96px 96px;
+  background: radial-gradient(
+    ellipse at 52% 48%,
+    rgba(255, 159, 28, 0.06) 0%,
+    transparent 65%
+  );
 }
 
 #tree-container {
@@ -58,7 +67,11 @@ body.page-leaving {
   cursor: grabbing;
 }
 
-/* SVG Styling — Swiss-Cassette Hardware Node Graph */
+/* SVG Styling — Curved Node Graph */
+.node {
+  cursor: pointer;
+}
+
 .node circle.visual-node {
   cursor: pointer;
   transition:
@@ -70,13 +83,9 @@ body.page-leaving {
   stroke: var(--signal-amber, #ff9f1c) !important;
 }
 
-.node {
-  cursor: pointer;
-}
-
 .node rect.label-bg {
-  fill: var(--bg-panel, #1b1d21);
-  stroke: var(--border-panel, #2e3138);
+  fill: rgba(24, 26, 30, 0.94);
+  stroke: rgba(242, 240, 234, 0.14);
   stroke-width: 1px;
   pointer-events: all;
   cursor: pointer;
@@ -86,27 +95,27 @@ body.page-leaving {
 }
 
 .node:hover rect.label-bg {
-  fill: var(--bg-panel-hover, #22252b);
-  stroke: rgba(255, 159, 28, 0.72);
+  fill: rgba(31, 34, 40, 0.98);
+  stroke: rgba(255, 159, 28, 0.65);
 }
 
 .node.is-selected rect.label-bg {
-  fill: var(--bg-panel-hover, #22252b);
+  fill: rgba(34, 37, 43, 0.98);
   stroke: var(--signal-amber, #ff9f1c);
 }
 
 .node text {
-  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 12px;
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-size: 12.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   fill: var(--ink-primary, #f2f0ea);
   pointer-events: none;
 }
 
 .link {
   fill: none;
-  stroke-width: 1.25px;
+  stroke-width: 1.35px;
   transition:
     stroke 140ms var(--ease-mech, cubic-bezier(0.2, 0, 0, 1)),
     stroke-opacity 140ms var(--ease-mech, cubic-bezier(0.2, 0, 0, 1));
@@ -120,19 +129,25 @@ body.page-leaving {
   z-index: 10;
 }
 
-/* Unified Top Hardware Instrument Bar */
+/* Floating Rounded Top Bar */
 .ui-header {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 56px;
+  top: 14px;
+  left: 1.25rem;
+  right: 1.25rem;
+  max-width: 1160px;
+  margin-inline: auto;
+  height: 52px;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  align-items: stretch;
-  background: var(--bg-chassis, #141517);
-  border-bottom: 1px solid var(--border-grid, #2a2a2e);
-  box-shadow: var(--bevel-top, inset 0 1px 0 rgba(255, 255, 255, 0.06));
+  align-items: center;
+  padding: 0 0.65rem;
+  background: rgba(20, 21, 24, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
   pointer-events: auto;
   z-index: 30;
 }
@@ -140,11 +155,7 @@ body.page-leaving {
 .bar-cell {
   display: flex;
   align-items: center;
-  padding: 0 1.15rem;
-}
-
-.bar-cell-left {
-  border-right: 1px solid var(--border-grid, #2a2a2e);
+  padding: 0 0.5rem;
 }
 
 .bar-cell-center {
@@ -154,7 +165,6 @@ body.page-leaving {
 
 .bar-cell-right {
   gap: 0.5rem;
-  border-left: 1px solid var(--border-grid, #2a2a2e);
 }
 
 .hw-key {
@@ -162,14 +172,14 @@ body.page-leaving {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  background: var(--bg-panel, #1b1d21);
-  border: 1px solid var(--border-panel, #2e3138);
-  border-radius: var(--radius-xs, 2px);
+  background: rgba(27, 29, 33, 0.9);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
   box-shadow:
-    var(--bevel-top, inset 0 1px 0 rgba(255, 255, 255, 0.06)),
-    var(--key-shadow, 0 2px 0 #070809);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 8px rgba(0, 0, 0, 0.24);
   color: var(--ink-primary, #f2f0ea);
-  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -182,32 +192,29 @@ body.page-leaving {
 .hw-key:hover,
 .hw-key:focus-visible {
   background: var(--bg-panel-hover, #22252b);
-  border-color: var(--signal-amber, #ff9f1c);
+  border-color: rgba(255, 159, 28, 0.6);
   color: var(--signal-amber, #ff9f1c);
   outline: none;
 }
 
 .hw-key:active {
   transform: translateY(1px);
-  box-shadow: 0 1px 0 #070809;
 }
 
 .back-btn {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  height: 34px;
+  padding: 0 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 h1 {
-  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-family: var(--font-display, "Space Grotesk", "Helvetica Neue", sans-serif);
   color: var(--ink-primary, #f2f0ea);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -215,20 +222,20 @@ h1 {
 }
 
 .header-readout {
+  padding: 0.24rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 159, 28, 0.12);
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-secondary, #c5c7ce);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--signal-amber, #ff9f1c);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .led-pip {
   width: 6px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 999px;
   flex-shrink: 0;
   display: inline-block;
 }
@@ -241,23 +248,19 @@ h1 {
   background: var(--signal-lime, #c8ff00);
 }
 
-.led-vermilion {
-  background: var(--signal-vermilion, #ff3b30);
-}
-
-/* Docked Hardware Inspector Module (Bottom-Left) */
+/* Docked Rounded Inspector Card (Bottom-Left) */
 #terminal-popup {
   position: fixed;
   bottom: 1.5rem;
   left: 1.5rem;
-  width: 310px;
+  width: 324px;
   max-width: calc(100vw - 3rem);
-  background: var(--bg-panel, #1b1d21);
-  border: 1px solid var(--border-panel, #2e3138);
-  border-radius: var(--radius-xs, 2px);
-  box-shadow:
-    var(--bevel-top, inset 0 1px 0 rgba(255, 255, 255, 0.06)),
-    0 10px 24px rgba(0, 0, 0, 0.55);
+  background: rgba(24, 26, 30, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
   pointer-events: auto;
   transform: translateY(calc(100% + 2rem));
   opacity: 0;
@@ -278,14 +281,12 @@ h1 {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  background: var(--bg-chassis, #141517);
-  border-bottom: 1px solid var(--border-grid, #2a2a2e);
+  padding: 0.65rem 1.05rem;
+  background: rgba(16, 18, 21, 0.65);
+  border-bottom: 1px solid var(--border-soft);
   font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -301,79 +302,80 @@ h1 {
 }
 
 .inspector-body {
-  padding: 0.95rem 0.95rem 0.9rem;
+  padding: 1.05rem 1.15rem 1.1rem;
 }
 
 #terminal-title {
   font-family: var(--font-display, "Space Grotesk", "Helvetica Neue", sans-serif);
   color: var(--ink-primary, #f2f0ea);
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-bottom: 0.38rem;
+  margin-bottom: 0.42rem;
 }
 
 #terminal-desc {
   font-family: var(--font-sans, "Inter", system-ui, sans-serif);
   color: var(--ink-secondary, #c5c7ce);
-  font-size: 0.84rem;
-  line-height: 1.5;
+  font-size: 0.88rem;
+  line-height: 1.55;
 }
 
 .inspector-hint {
-  margin-top: 0.75rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--border-grid, #2a2a2e);
-  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-soft);
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  font-size: 0.74rem;
   color: var(--ink-muted, #8e929b);
-  text-transform: uppercase;
 }
 
-/* Mechanical Zoom Keycaps (Bottom-Right) */
+/* Soft Curved Zoom Controls (Bottom-Right) */
 #zoom-controls {
   position: fixed;
   bottom: 1.5rem;
   right: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
   pointer-events: auto;
   z-index: 20;
 }
 
 .zoom-btn {
-  width: 44px;
-  height: 38px;
-  font-size: 1.05rem;
-  font-weight: 600;
+  width: 42px;
+  height: 40px;
+  border-radius: var(--radius-btn);
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 .zoom-btn-reset {
   width: auto;
-  height: 32px;
-  padding: 0 0.65rem;
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  height: 34px;
+  padding: 0 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
   color: var(--ink-secondary, #c5c7ce);
 }
 
 @media (max-width: 768px) {
   .ui-header {
-    height: 50px;
+    top: 10px;
+    left: 0.75rem;
+    right: 0.75rem;
+    height: 48px;
   }
   .bar-cell {
-    padding: 0 0.65rem;
+    padding: 0 0.35rem;
   }
   .back-btn {
-    padding: 0.32rem 0.5rem;
-    font-size: 0.66rem;
+    height: 32px;
+    padding: 0 0.72rem;
+    font-size: 0.78rem;
   }
   h1 {
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
+    font-size: 0.88rem;
   }
   .header-readout {
     display: none;
@@ -393,14 +395,14 @@ h1 {
     right: 1rem;
   }
   .zoom-btn {
-    width: 36px;
-    height: 34px;
-    font-size: 0.95rem;
+    width: 38px;
+    height: 36px;
+    font-size: 1rem;
   }
   .zoom-btn-reset {
-    height: 28px;
-    padding: 0 0.45rem;
-    font-size: 0.58rem;
+    height: 30px;
+    padding: 0 0.6rem;
+    font-size: 0.7rem;
   }
 }
 
