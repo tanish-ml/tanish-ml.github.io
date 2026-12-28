@@ -1,5 +1,5 @@
 // Zero-asset procedural Web Audio API synthesizer.
-// MUTED by default until the user explicitly toggles SFX on.
+// Muted by default until the user explicitly toggles SFX on.
 
 let ctx = null;
 let sfxEnabled = false;
@@ -60,7 +60,7 @@ export function toggleSFX() {
 }
 
 /**
- * Plays an ultra-subtle sci-fi tick on hover when SFX is enabled.
+ * Plays an ultra-subtle airy glass tick on hover when SFX is enabled.
  */
 export function playHover() {
   if (!sfxEnabled) return;
@@ -70,27 +70,32 @@ export function playHover() {
   try {
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
     const gain = audioCtx.createGain();
 
     osc.type = "sine";
-    osc.frequency.setValueAtTime(1650, now);
-    osc.frequency.exponentialRampToValueAtTime(2400, now + 0.022);
+    osc.frequency.setValueAtTime(1920, now);
+    osc.frequency.exponentialRampToValueAtTime(2480, now + 0.02);
+
+    filter.type = "highpass";
+    filter.frequency.setValueAtTime(1200, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.022, now + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    gain.gain.linearRampToValueAtTime(0.011, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
 
-    osc.connect(gain);
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start(now);
-    osc.stop(now + 0.032);
+    osc.stop(now + 0.038);
   } catch {
     // Fail silently if audio scheduling is unavailable
   }
 }
 
 /**
- * Plays a crisp cyberpunk confirmation chime on click when SFX is enabled.
+ * Plays a refined soft tactile glass click with a subtle airy chime.
  */
 export function playClick() {
   if (!sfxEnabled) return;
@@ -100,38 +105,53 @@ export function playClick() {
   try {
     const now = audioCtx.currentTime;
 
-    const oscA = audioCtx.createOscillator();
-    const oscB = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    // Soft tactile glass transient
+    const body = audioCtx.createOscillator();
+    const bodyFilter = audioCtx.createBiquadFilter();
+    const bodyGain = audioCtx.createGain();
 
-    oscA.type = "triangle";
-    oscB.type = "sine";
+    body.type = "triangle";
+    body.frequency.setValueAtTime(520, now);
+    body.frequency.exponentialRampToValueAtTime(340, now + 0.036);
 
-    oscA.frequency.setValueAtTime(640, now);
-    oscA.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+    bodyFilter.type = "lowpass";
+    bodyFilter.frequency.setValueAtTime(1600, now);
+    bodyFilter.frequency.exponentialRampToValueAtTime(620, now + 0.04);
 
-    oscB.frequency.setValueAtTime(960, now);
-    oscB.frequency.exponentialRampToValueAtTime(1320, now + 0.065);
+    bodyGain.gain.setValueAtTime(0.0001, now);
+    bodyGain.gain.linearRampToValueAtTime(0.032, now + 0.0035);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    body.connect(bodyFilter);
+    bodyFilter.connect(bodyGain);
+    bodyGain.connect(audioCtx.destination);
 
-    oscA.connect(gain);
-    oscB.connect(gain);
-    gain.connect(audioCtx.destination);
+    // Subtle airy crystalline chime (soft fifth harmonic)
+    const chime = audioCtx.createOscillator();
+    const chimeGain = audioCtx.createGain();
 
-    oscA.start(now);
-    oscB.start(now);
-    oscA.stop(now + 0.12);
-    oscB.stop(now + 0.12);
+    chime.type = "sine";
+    chime.frequency.setValueAtTime(1180, now);
+    chime.frequency.exponentialRampToValueAtTime(1320, now + 0.09);
+
+    chimeGain.gain.setValueAtTime(0.0001, now);
+    chimeGain.gain.linearRampToValueAtTime(0.014, now + 0.008);
+    chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.145);
+
+    chime.connect(chimeGain);
+    chimeGain.connect(audioCtx.destination);
+
+    body.start(now);
+    chime.start(now);
+    body.stop(now + 0.055);
+    chime.stop(now + 0.155);
   } catch {
     // Fail silently if audio scheduling is unavailable
   }
 }
 
 /**
- * Plays a subtle filtered hyperspace sweep when SFX is enabled.
+ * Plays a restrained, velvety air sweep during warp transitions.
  * @param {number} [intensity=1]
  */
 export function playWarp(intensity = 1) {
@@ -142,39 +162,39 @@ export function playWarp(intensity = 1) {
   try {
     const clamped = Math.max(0.2, Math.min(2, Number(intensity) || 1));
     const now = audioCtx.currentTime;
-    const duration = 0.55 + clamped * 0.18;
+    const duration = 0.58 + clamped * 0.16;
 
     const src = audioCtx.createBufferSource();
     src.buffer = getNoiseBuffer(audioCtx);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.Q.setValueAtTime(3.2, now);
-    filter.frequency.setValueAtTime(180, now);
+    filter.Q.setValueAtTime(2.6, now);
+    filter.frequency.setValueAtTime(240, now);
     filter.frequency.exponentialRampToValueAtTime(
-      1400 * clamped,
-      now + duration * 0.38,
+      1150 * clamped,
+      now + duration * 0.36,
     );
-    filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+    filter.frequency.exponentialRampToValueAtTime(200, now + duration);
 
     const gain = audioCtx.createGain();
-    const peak = Math.min(0.065, 0.028 * clamped);
+    const peak = Math.min(0.042, 0.02 * clamped);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + duration * 0.22);
+    gain.gain.linearRampToValueAtTime(peak, now + duration * 0.24);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     const subOsc = audioCtx.createOscillator();
     const subGain = audioCtx.createGain();
     subOsc.type = "sine";
-    subOsc.frequency.setValueAtTime(90, now);
+    subOsc.frequency.setValueAtTime(110, now);
     subOsc.frequency.exponentialRampToValueAtTime(
-      180 + clamped * 45,
-      now + duration * 0.4,
+      195 + clamped * 32,
+      now + duration * 0.38,
     );
-    subOsc.frequency.exponentialRampToValueAtTime(55, now + duration);
+    subOsc.frequency.exponentialRampToValueAtTime(72, now + duration);
 
     subGain.gain.setValueAtTime(0.0001, now);
-    subGain.gain.linearRampToValueAtTime(peak * 0.6, now + duration * 0.2);
+    subGain.gain.linearRampToValueAtTime(peak * 0.45, now + duration * 0.22);
     subGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     src.connect(filter);

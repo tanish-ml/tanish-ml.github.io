@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Tanish Mittal | Neural Architecture</title>
+    <title>Tanish Mittal — Machine Learning Engineer</title>
     <link href="https://tanish-ml.github.io/" rel="canonical" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
@@ -52,17 +52,17 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
@@ -85,133 +85,137 @@
   <body class="antialiased">
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Generative Particle Flow Field Background -->
+    <!-- Live 3D Neural Constellation Background -->
     <div aria-hidden="true" id="webgl-container"></div>
 
-    <!-- Ambient Overlays & Global Chrome -->
+    <!-- Ultra-subtle 2% Film Grain & Soft Vignette -->
     <div aria-hidden="true" class="film-grain"></div>
-    <div aria-hidden="true" class="crt-overlay"></div>
-    <div aria-hidden="true" class="crt-vignette"></div>
-    <div aria-hidden="true" class="blob blob-1"></div>
-    <div aria-hidden="true" class="blob blob-2"></div>
+    <div aria-hidden="true" class="ambient-vignette"></div>
 
-    <!-- Left Viewport Scroll-Linked Neon Circuit Spine -->
+    <!-- Subtle Left Viewport Scroll-Progress Hairline -->
     <div aria-hidden="true" class="circuit-spine">
       <div class="circuit-spine-track">
         <div class="circuit-spine-fill" id="circuit-spine-fill"></div>
         <div class="circuit-spine-node" id="circuit-spine-node"></div>
       </div>
-      <span class="circuit-tick" style="top: 15%"></span>
-      <span class="circuit-tick" style="top: 35%"></span>
-      <span class="circuit-tick" style="top: 55%"></span>
-      <span class="circuit-tick" style="top: 75%"></span>
-      <span class="circuit-tick" style="top: 92%"></span>
     </div>
 
-    <!-- Corner HUD Telemetry -->
-    <div aria-hidden="true" class="hud-telemetry">
-      <span class="hud-corner hud-top-left">[SYS: ONLINE]</span>
-      <span class="hud-corner hud-top-right" id="hud-cmd">[CMD: CTRL+K]</span>
-      <span class="hud-corner hud-bottom-left" id="hud-coords">X:000 Y:000</span>
-      <span class="hud-corner hud-bottom-right" id="hud-depth">DEPTH: 00%</span>
-    </div>
-
-    <!-- Desktop Magnetic Lens Cyber-Reticle Cursor -->
+    <!-- Subtle Desktop Cursor Reticle -->
     <div aria-hidden="true" class="cyber-cursor" id="cyber-cursor">
       <div class="cyber-cursor-ring"></div>
       <div class="cyber-cursor-dot"></div>
     </div>
 
-    <!-- Sidebar -->
+    <!-- Mobile Navigation Drawer (inert when closed) -->
     <aside id="sidebar" aria-label="Site navigation" aria-hidden="true" inert>
-      <a href="#about" onclick="toggleMenu()">// ABOUT</a>
-      <a href="#projects" onclick="toggleMenu()">// PROJECTS</a>
-      <a href="#explore" onclick="toggleMenu()">// EXPLORE</a>
+      <div class="sidebar-label">NAVIGATION</div>
+      <a href="#about" onclick="toggleMenu()">Home</a>
+      <a href="#projects" onclick="toggleMenu()">Projects</a>
+      <a href="#explore" onclick="toggleMenu()">Explore</a>
+      <a href="#contact" onclick="toggleMenu()">Contact</a>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">INTERACTIVE LAB</div>
+      <a href="skill-tree.html" onclick="toggleMenu()">Skill Tree</a>
+      <a href="deep-learning-architecture.html" onclick="toggleMenu()"
+        >Deep Learning</a
+      >
+      <a href="federated-learning.html" onclick="toggleMenu()"
+        >Federated Edge AI</a
+      >
+      <div class="sidebar-divider"></div>
       <a
         href="https://github.com/tanish-ml"
         onclick="toggleMenu()"
         target="_blank"
         rel="noopener noreferrer"
-        >// GITHUB</a
+        class="sidebar-ext"
+        >GitHub ↗</a
       >
     </aside>
 
-    <!-- Nav -->
+    <!-- Primary Navigation -->
     <nav class="site-nav" aria-label="Primary navigation">
       <div class="nav-inner">
-        <a href="#about" class="brand-logo interactive">TANISH_</a>
-        <div class="nav-links">
+        <a href="#about" class="brand-logo interactive">
+          <span>Tanish</span><span class="brand-dot" aria-hidden="true">.</span>
+        </a>
+
+        <div class="nav-desktop-links" aria-label="Section links">
+          <a href="#projects" class="nav-text-link interactive">Projects</a>
+          <a href="#explore" class="nav-text-link interactive">Explore</a>
+          <a href="#contact" class="nav-text-link interactive">Contact</a>
+        </div>
+
+        <div class="nav-controls">
           <button
             type="button"
             id="terminal-toggle"
-            class="nav-hud-btn interactive"
-            aria-label="Open Terminal CLI (Ctrl+K)"
-            title="Open Terminal CLI (Ctrl+K)"
+            class="nav-cmd-pill interactive"
+            aria-label="Open Command Palette (Ctrl+K)"
+            title="Open Command Palette (Ctrl+K)"
           >
-            &gt;_ TERMINAL
+            <svg
+              class="nav-pill-icon"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="7"
+                cy="7"
+                r="4.5"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path
+                d="M10.5 10.5L13.5 13.5"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="nav-pill-label">Command</span>
+            <kbd class="nav-kbd">⌘K</kbd>
           </button>
+
           <button
             type="button"
             id="sfx-toggle"
-            class="nav-hud-btn nav-sfx-btn interactive"
+            class="nav-icon-btn interactive"
             aria-pressed="false"
             aria-label="Toggle sound effects"
-            title="Toggle sound effects"
+            title="Sound effects: Off"
           >
-            [SFX: OFF]
+            <svg
+              class="sfx-icon sfx-icon-off"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+            <svg
+              class="sfx-icon sfx-icon-on"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
           </button>
-          <a
-            aria-label="Email Me"
-            class="nav-icon-link interactive"
-            href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tanishmittal2212@gmail.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"
-              />
-            </svg>
-          </a>
-          <a
-            aria-label="LinkedIn Profile"
-            class="nav-icon-link interactive"
-            href="https://www.linkedin.com/in/tanish-mittal-42318924a/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"
-              />
-            </svg>
-          </a>
-          <a
-            aria-label="Instagram Profile"
-            class="nav-icon-link interactive"
-            href="https://www.instagram.com/nottanishmittal/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"
-              />
-            </svg>
-          </a>
-          <a
-            aria-label="GitHub Profile"
-            class="nav-icon-link interactive"
-            href="https://github.com/tanish-ml"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
-              />
-            </svg>
-          </a>
+
           <button
             type="button"
             id="menu-toggle"
@@ -221,8 +225,18 @@
             class="nav-menu-btn interactive"
             onclick="toggleMenu()"
           >
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
             </svg>
           </button>
         </div>
@@ -234,15 +248,13 @@
       <section id="about" class="hero-section">
         <div class="hero-inner">
           <div class="hero-copy">
-            <p class="hero-status">&gt; SYSTEM_INITIALIZATION_COMPLETE</p>
-            <h1 class="decode-title" data-value="TANISH MITTAL" id="decoder">
-              TANISH MITTAL
-            </h1>
-            <p class="hero-subtitle">
-              <span class="subtitle-line">[ ROLE: MACHINE_LEARNING_ENGINEER ]</span>
-              <span class="subtitle-line"
-                >[ FOCUS: EDGE_AI | COMPUTER_VISION | GENERATIVE_NLP ]</span
-              >
+            <p class="hero-eyebrow">
+              MACHINE LEARNING ENGINEER · EDGE AI · VISION · NLP
+            </p>
+            <h1 class="hero-title">Tanish Mittal</h1>
+            <p class="hero-thesis">
+              Designing lightweight neural architectures, local RAG pipelines,
+              and explainable models engineered to run cleanly beyond the cloud.
             </p>
             <div class="hero-actions">
               <a
@@ -250,7 +262,7 @@
                 href="#projects"
                 id="hero-cta"
               >
-                <span class="cta-label">ACCESS_MAINFRAME</span>
+                <span class="cta-label">Explore Selected Systems</span>
                 <span class="cta-arrow-wrap" aria-hidden="true">
                   <svg
                     class="cta-arrow cta-arrow-primary"
@@ -258,10 +270,11 @@
                     fill="none"
                   >
                     <path
-                      d="M3 10h13M11 4.5L16.5 10 11 15.5"
+                      d="M3.5 10h12.5M11 5l5 5-5 5"
                       stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="square"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
                     />
                   </svg>
                   <svg
@@ -270,57 +283,52 @@
                     fill="none"
                   >
                     <path
-                      d="M3 10h13M11 4.5L16.5 10 11 15.5"
+                      d="M3.5 10h12.5M11 5l5 5-5 5"
                       stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="square"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
                     />
                   </svg>
                 </span>
               </a>
+
+              <button
+                type="button"
+                class="cta-secondary interactive"
+                id="hero-cmd-btn"
+              >
+                <kbd class="hero-kbd">⌘K</kbd>
+                <span>Command Palette</span>
+              </button>
             </div>
           </div>
 
-          <!-- ASCII Art Profile Picture -->
+          <!-- Unboxed Living Interactive ASCII Silhouette -->
           <div class="hero-portrait-wrap">
-            <div class="ascii-frame" id="ascii-frame">
-              <canvas
-                id="ascii-canvas"
-                role="img"
-                aria-label="ASCII Art Portrait of Tanish Mittal"
-              ></canvas>
-              <div class="ascii-scanline" aria-hidden="true"></div>
-              <div class="ascii-glitch" aria-hidden="true"></div>
-              <div class="ascii-vignette" aria-hidden="true"></div>
-            </div>
+            <canvas
+              id="ascii-canvas"
+              role="img"
+              aria-label="Interactive ASCII silhouette portrait of Tanish Mittal"
+            ></canvas>
           </div>
         </div>
       </section>
 
-      <!-- Projects Section -->
+      <!-- Architectural Case-Study 3D Tunnel -->
       <section id="projects" class="projects-chamber">
         <div class="projects-sticky">
-          <!-- Infinite Kinetic Background Marquee -->
-          <div class="tunnel-marquee" aria-hidden="true">
-            <div class="tunnel-marquee-track" id="tunnel-marquee-track">
-              <span>EDGE AI &bull; COMPUTER VISION &bull; GENERATIVE NLP &bull; NEURAL ARCHITECTURE &bull;&nbsp;</span>
-              <span>EDGE AI &bull; COMPUTER VISION &bull; GENERATIVE NLP &bull; NEURAL ARCHITECTURE &bull;&nbsp;</span>
-              <span>EDGE AI &bull; COMPUTER VISION &bull; GENERATIVE NLP &bull; NEURAL ARCHITECTURE &bull;&nbsp;</span>
-              <span>EDGE AI &bull; COMPUTER VISION &bull; GENERATIVE NLP &bull; NEURAL ARCHITECTURE &bull;&nbsp;</span>
-            </div>
-          </div>
-
           <div class="projects-perspective" id="projects-perspective">
             <div class="projects-header">
-              <h2 class="section-title">&gt; /sys/active_nodes</h2>
-              <p class="section-subtitle">[ DEPLOYED ARCHITECTURES ]</p>
+              <p class="section-index">01 / SELECTED SYSTEMS</p>
+              <h2 class="section-title">Deployed Architectures</h2>
               <div class="section-rule"></div>
             </div>
 
-            <!-- Tunnel HUD & Quick-Jump Rail -->
+            <!-- Tunnel Counter & Quick-Jump Rail -->
             <div class="tunnel-hud" aria-label="Project tunnel navigation">
               <div class="tunnel-counter" id="tunnel-counter">
-                <span class="counter-active" id="tunnel-current">SYS.01</span>
+                <span class="counter-active" id="tunnel-current">01</span>
                 <span class="counter-sep">/</span>
                 <span class="counter-total">08</span>
               </div>
@@ -329,62 +337,63 @@
                   type="button"
                   class="tunnel-dot active interactive"
                   data-index="0"
-                  aria-label="Jump to SYS.01 FastResUNet"
-                  title="SYS.01 FastResUNet"
+                  aria-label="Jump to 01 FastResUNet"
+                  title="01 FastResUNet"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="1"
-                  aria-label="Jump to SYS.02 DocuMind"
-                  title="SYS.02 DocuMind"
+                  aria-label="Jump to 02 DocuMind"
+                  title="02 DocuMind"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="2"
-                  aria-label="Jump to SYS.03 TubeIntel"
-                  title="SYS.03 TubeIntel"
+                  aria-label="Jump to 03 TubeIntel"
+                  title="03 TubeIntel"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="3"
-                  aria-label="Jump to SYS.04 Quantum Circuit Extractor"
-                  title="SYS.04 Quantum Circuit Extractor"
+                  aria-label="Jump to 04 Quantum Circuit Extractor"
+                  title="04 Quantum Circuit Extractor"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="4"
-                  aria-label="Jump to SYS.05 Edge ML Regression"
-                  title="SYS.05 Edge ML Regression"
+                  aria-label="Jump to 05 Edge ML Regression"
+                  title="05 Edge ML Regression"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="5"
-                  aria-label="Jump to SYS.06 BLE Localization"
-                  title="SYS.06 BLE Localization"
+                  aria-label="Jump to 06 BLE Localization"
+                  title="06 BLE Localization"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="6"
-                  aria-label="Jump to SYS.07 Netmamba+ XAI"
-                  title="SYS.07 Netmamba+ XAI"
+                  aria-label="Jump to 07 Netmamba+ XAI"
+                  title="07 Netmamba+ XAI"
                 ></button>
                 <button
                   type="button"
                   class="tunnel-dot interactive"
                   data-index="7"
-                  aria-label="Jump to SYS.08 More on GitHub"
-                  title="SYS.08 More on GitHub"
+                  aria-label="Jump to 08 More on GitHub"
+                  title="08 More on GitHub"
                 ></button>
               </div>
             </div>
 
             <div id="depth-world">
+              <!-- 01 FastResUNet -->
               <div
                 class="depth-slot"
                 data-index="0"
@@ -399,26 +408,49 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.01</span>
-                  <h3 class="card-title-clamp" title="FastResUNet">
-                    FastResUNet
-                  </h3>
-                  <p class="card-desc card-desc-clamp">
-                    Lightweight Hybrid Segmentation using FastResUNet on Pascal
-                    VOC 2012, optimized for integrated graphics.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">01</span>
+                      <span class="card-category">COMPUTER VISION</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="4" y="6" width="8" height="24" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+                      <rect x="14" y="10" width="8" height="16" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.9" />
+                      <rect x="24" y="6" width="8" height="24" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+                      <line x1="12" y1="9" x2="24" y2="9" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.55" />
+                      <line x1="12" y1="27" x2="24" y2="27" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity="0.55" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">FastResUNet</h3>
+                  <p class="card-desc">
+                    Lightweight hybrid segmentation architecture trained on
+                    Pascal VOC 2012 and tuned for integrated GPU inference.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">PyTorch</span>
+                    <span class="tech-pill">FastResUNet</span>
+                    <span class="tech-pill">Pascal VOC</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 02 DocuMind -->
               <div
                 class="depth-slot"
                 data-index="1"
-                data-x="200"
-                data-y="100"
-                data-z="-1200"
-                style="transform: translate3d(200px, 100px, -1200px)"
+                data-x="160"
+                data-y="60"
+                data-z="-950"
+                style="transform: translate3d(160px, 60px, -950px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -426,24 +458,50 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.02</span>
-                  <h3 class="card-title-clamp" title="DocuMind">DocuMind</h3>
-                  <p class="card-desc card-desc-clamp">
-                    Local Document Analyst Chatbot (RAG). Interactively query
-                    PDFs using LangChain and local ChromaDB.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">02</span>
+                      <span class="card-category">RAG / NLP</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="5" y="7" width="12" height="16" rx="1.5" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+                      <line x1="8" y1="12" x2="14" y2="12" stroke="currentColor" stroke-width="1.1" opacity="0.6" />
+                      <line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="1.1" opacity="0.6" />
+                      <ellipse cx="25" cy="18" rx="6" ry="3" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
+                      <path d="M19 18v7c0 1.66 2.69 3 6 3s6-1.34 6-3v-7" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+                      <path d="M17 15h2.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 1.5" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">DocuMind</h3>
+                  <p class="card-desc">
+                    Local document analyst chatbot powered by Retrieval-Augmented
+                    Generation for private, interactive PDF querying.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">LangChain</span>
+                    <span class="tech-pill">ChromaDB</span>
+                    <span class="tech-pill">Local RAG</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 03 TubeIntel -->
               <div
                 class="depth-slot"
                 data-index="2"
-                data-x="-200"
-                data-y="-50"
-                data-z="-2400"
-                style="transform: translate3d(-200px, -50px, -2400px)"
+                data-x="-160"
+                data-y="-40"
+                data-z="-1900"
+                style="transform: translate3d(-160px, -40px, -1900px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -451,25 +509,49 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.03</span>
-                  <h3 class="card-title-clamp" title="TubeIntel">TubeIntel</h3>
-                  <p class="card-desc card-desc-clamp">
-                    AI YouTube Summarizer &amp; Researcher - A Streamlit app
-                    using OpenAI to extract transcripts and generate multi-video
-                    insights.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">03</span>
+                      <span class="card-category">LLM RESEARCH</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="4" y="8" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.7" />
+                      <polygon points="12,12 18,15 12,18" fill="currentColor" opacity="0.8" />
+                      <line x1="6" y1="26" x2="26" y2="26" stroke="currentColor" stroke-width="1.2" opacity="0.6" />
+                      <line x1="6" y1="30" x2="18" y2="30" stroke="currentColor" stroke-width="1.2" opacity="0.45" />
+                      <circle cx="29" cy="12" r="3" stroke="currentColor" stroke-width="1.2" opacity="0.9" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">TubeIntel</h3>
+                  <p class="card-desc">
+                    Multi-video AI research tool extracting transcripts and
+                    synthesizing structured insights via OpenAI models.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">OpenAI</span>
+                    <span class="tech-pill">Streamlit</span>
+                    <span class="tech-pill">Transcripts</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 04 Quantum Circuit Extractor -->
               <div
                 class="depth-slot"
                 data-index="3"
-                data-x="150"
-                data-y="-150"
-                data-z="-3600"
-                style="transform: translate3d(150px, -150px, -3600px)"
+                data-x="130"
+                data-y="-100"
+                data-z="-2850"
+                style="transform: translate3d(130px, -100px, -2850px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -477,29 +559,51 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.04</span>
-                  <h3
-                    class="card-title-clamp"
-                    title="Quantum Circuit Extractor"
-                  >
-                    Quantum Circuit Extractor
-                  </h3>
-                  <p class="card-desc card-desc-clamp">
-                    Extraction pipeline for Quantum Circuit Datasets from
-                    Scientific Literature.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">04</span>
+                      <span class="card-category">QUANTUM ML</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <line x1="4" y1="12" x2="32" y2="12" stroke="currentColor" stroke-width="1.1" opacity="0.6" />
+                      <line x1="4" y1="24" x2="32" y2="24" stroke="currentColor" stroke-width="1.1" opacity="0.6" />
+                      <rect x="9" y="8" width="8" height="8" rx="1" fill="rgba(5,7,10,0.9)" stroke="currentColor" stroke-width="1.2" />
+                      <line x1="25" y1="12" x2="25" y2="24" stroke="currentColor" stroke-width="1.2" />
+                      <circle cx="25" cy="12" r="2.2" fill="currentColor" />
+                      <circle cx="25" cy="24" r="4" stroke="currentColor" stroke-width="1.2" />
+                      <line x1="21" y1="24" x2="29" y2="24" stroke="currentColor" stroke-width="1.1" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Quantum Circuit Extractor</h3>
+                  <p class="card-desc">
+                    Automated pipeline parsing quantum circuit diagrams and
+                    structured gate datasets from scientific literature.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">Qiskit</span>
+                    <span class="tech-pill">Computer Vision</span>
+                    <span class="tech-pill">Pipeline</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 05 Edge ML Regression -->
               <div
                 class="depth-slot"
                 data-index="4"
-                data-x="-150"
-                data-y="150"
-                data-z="-4800"
-                style="transform: translate3d(-150px, 150px, -4800px)"
+                data-x="-130"
+                data-y="90"
+                data-z="-3800"
+                style="transform: translate3d(-130px, 90px, -3800px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -507,26 +611,47 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.05</span>
-                  <h3 class="card-title-clamp" title="Edge ML Regression">
-                    Edge ML Regression
-                  </h3>
-                  <p class="card-desc card-desc-clamp">
-                    Machine Learning Regression and Rule-Based Edge Device
-                    models.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">05</span>
+                      <span class="card-category">EDGE ML</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="10" y="10" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
+                      <rect x="14" y="14" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.1" opacity="0.6" />
+                      <path d="M14 6v4M22 6v4M14 26v4M22 26v4M6 14h4M6 22h4M26 14h4M26 22h4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity="0.7" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Edge ML Regression</h3>
+                  <p class="card-desc">
+                    Compact regression and rule-based inference models designed
+                    for deterministic execution on constrained hardware.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">TinyML</span>
+                    <span class="tech-pill">Regression</span>
+                    <span class="tech-pill">Rule-Based</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 06 BLE Localization -->
               <div
                 class="depth-slot"
                 data-index="5"
-                data-x="250"
-                data-y="-80"
-                data-z="-6000"
-                style="transform: translate3d(250px, -80px, -6000px)"
+                data-x="160"
+                data-y="-50"
+                data-z="-4750"
+                style="transform: translate3d(160px, -50px, -4750px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -534,25 +659,49 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.06</span>
-                  <h3 class="card-title-clamp" title="BLE Localization">
-                    BLE Localization
-                  </h3>
-                  <p class="card-desc card-desc-clamp">
-                    Cross-Device BLE Localization System.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">06</span>
+                      <span class="card-category">IOT / LOCALIZATION</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle cx="18" cy="18" r="3" fill="currentColor" />
+                      <circle cx="18" cy="18" r="8" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.7" />
+                      <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.45" />
+                      <circle cx="29" cy="10" r="2" fill="currentColor" opacity="0.8" />
+                      <circle cx="7" cy="24" r="2" fill="currentColor" opacity="0.8" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">BLE Localization</h3>
+                  <p class="card-desc">
+                    Cross-device indoor positioning system calibrating RSSI
+                    variance across heterogeneous Bluetooth Low Energy radios.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">BLE</span>
+                    <span class="tech-pill">Signal Processing</span>
+                    <span class="tech-pill">Calibration</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 07 Netmamba+ XAI -->
               <div
                 class="depth-slot"
                 data-index="6"
-                data-x="-250"
-                data-y="80"
-                data-z="-7200"
-                style="transform: translate3d(-250px, 80px, -7200px)"
+                data-x="-160"
+                data-y="60"
+                data-z="-5700"
+                style="transform: translate3d(-160px, 60px, -5700px)"
               >
                 <a
                   class="card depth-card interactive"
@@ -560,25 +709,48 @@
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span class="card-number">SYS.07</span>
-                  <h3 class="card-title-clamp" title="Netmamba+ XAI">
-                    Netmamba+ XAI
-                  </h3>
-                  <p class="card-desc card-desc-clamp">
-                    Explainable AI techniques applied to Netmamba+.
+                  <div class="card-top">
+                    <div class="card-meta">
+                      <span class="card-number">07</span>
+                      <span class="card-category">EXPLAINABLE AI</span>
+                    </div>
+                    <svg
+                      class="card-motif"
+                      viewBox="0 0 36 36"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="20" width="5" height="10" rx="1" fill="currentColor" opacity="0.4" />
+                      <rect x="13" y="13" width="5" height="17" rx="1" fill="currentColor" opacity="0.7" />
+                      <rect x="20" y="7" width="5" height="23" rx="1" fill="currentColor" opacity="0.95" />
+                      <rect x="27" y="16" width="5" height="14" rx="1" fill="currentColor" opacity="0.55" />
+                    </svg>
+                  </div>
+                  <h3 class="card-title">Netmamba+ XAI</h3>
+                  <p class="card-desc">
+                    Explainable AI attribution and interpretability methods
+                    applied to Netmamba+ network traffic classification models.
                   </p>
+                  <div class="card-tags">
+                    <span class="tech-pill">Netmamba+</span>
+                    <span class="tech-pill">XAI</span>
+                    <span class="tech-pill">Attribution</span>
+                  </div>
                   <div class="card-footer">
-                    <span>[EXPLORE REPO]</span>
+                    <span>View Repository</span>
+                    <span class="card-ext-arrow" aria-hidden="true">↗</span>
                   </div>
                 </a>
               </div>
+
+              <!-- 08 More on GitHub -->
               <div
                 class="depth-slot"
                 data-index="7"
                 data-x="0"
                 data-y="0"
-                data-z="-8400"
-                style="transform: translate3d(0px, 0px, -8400px)"
+                data-z="-6650"
+                style="transform: translate3d(0px, 0px, -6650px)"
               >
                 <a
                   class="card depth-card depth-card-more interactive"
@@ -587,6 +759,7 @@
                   rel="noopener noreferrer"
                 >
                   <div class="depth-more-inner">
+                    <span class="card-number">08 / ARCHIVE</span>
                     <h3 class="depth-more-title">
                       <svg
                         class="icon icon-inline"
@@ -597,12 +770,16 @@
                           d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"
                         />
                       </svg>
-                      Wanna see more?
+                      More on GitHub
                     </h3>
                     <p class="depth-more-desc">
-                      Visit my GitHub profile to explore all my repositories,
-                      scripts, and ongoing experiments.
+                      Browse the full index of repositories, training scripts,
+                      benchmarks, and ongoing ML experiments.
                     </p>
+                    <div class="card-footer card-footer-center">
+                      <span>github.com/tanish-ml</span>
+                      <span class="card-ext-arrow" aria-hidden="true">↗</span>
+                    </div>
                   </div>
                 </a>
               </div>
@@ -611,240 +788,318 @@
         </div>
       </section>
 
-      <!-- Explore Section -->
+      <!-- Explore Section with Live Animated Preview Windows -->
       <section class="explore-section" id="explore">
         <div class="section-header">
-          <h2 class="section-title">&gt; /vault/explore_scrollytelling</h2>
+          <p class="section-index">02 / INTERACTIVE LAB</p>
+          <h2 class="section-title">Explorations &amp; Simulations</h2>
           <p class="section-subtitle">
-            [ INTERACTIVE DATA &amp; 3D VISUALIZATIONS ]
+            Browser-native visualizations of neural networks, technical skills,
+            and decentralized training.
           </p>
+          <div class="section-rule"></div>
         </div>
+
         <div class="grid-ui">
+          <!-- 01 Skill Tree -->
           <a class="card explore-card interactive" href="skill-tree.html">
-            <div class="explore-card-top">
-              <span class="card-number">EXP.01</span>
+            <div class="explore-preview" aria-hidden="true">
               <svg
-                class="explore-motif motif-graph"
-                viewBox="0 0 40 40"
-                aria-hidden="true"
+                class="preview-svg preview-graph"
+                viewBox="0 0 320 140"
+                fill="none"
               >
-                <line x1="20" y1="8" x2="9" y2="28" stroke="currentColor" stroke-width="1.2" opacity="0.55" />
-                <line x1="20" y1="8" x2="31" y2="28" stroke="currentColor" stroke-width="1.2" opacity="0.55" />
-                <line x1="9" y1="28" x2="31" y2="28" stroke="currentColor" stroke-width="1.2" opacity="0.4" />
-                <circle class="motif-node n1" cx="20" cy="8" r="3.2" fill="currentColor" />
-                <circle class="motif-node n2" cx="9" cy="28" r="2.8" fill="currentColor" />
-                <circle class="motif-node n3" cx="31" cy="28" r="2.8" fill="currentColor" />
-                <circle class="motif-pulse" cx="20" cy="21" r="6" fill="none" stroke="currentColor" stroke-width="0.9" />
+                <defs>
+                  <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#00F0B5" stop-opacity="0.3" />
+                    <stop offset="100%" stop-color="#00F0B5" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <!-- Subtle grid -->
+                <path d="M0 35h320M0 70h320M0 105h320M80 0v140M160 0v140M240 0v140" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                <!-- Links -->
+                <g stroke="rgba(148,163,184,0.35)" stroke-width="1">
+                  <line x1="160" y1="70" x2="96" y2="38" />
+                  <line x1="160" y1="70" x2="226" y2="42" />
+                  <line x1="160" y1="70" x2="108" y2="108" />
+                  <line x1="160" y1="70" x2="222" y2="104" />
+                  <line x1="96" y1="38" x2="54" y2="62" />
+                  <line x1="226" y1="42" x2="268" y2="66" />
+                  <line x1="226" y1="42" x2="254" y2="24" />
+                  <line x1="108" y1="108" x2="64" y2="112" />
+                </g>
+                <!-- Ambient glow -->
+                <circle cx="160" cy="70" r="28" fill="url(#nodeGlow)" />
+                <!-- Orbiting ring -->
+                <circle class="sg-orbit" cx="160" cy="70" r="36" stroke="rgba(0,240,181,0.28)" stroke-width="1" stroke-dasharray="4 6" />
+                <!-- Nodes -->
+                <circle cx="160" cy="70" r="6" fill="#00F0B5" />
+                <circle class="sg-node s1" cx="96" cy="38" r="4.2" fill="#F2F5F8" />
+                <circle class="sg-node s2" cx="226" cy="42" r="4.2" fill="#F2F5F8" />
+                <circle class="sg-node s3" cx="108" cy="108" r="3.8" fill="#94A3B8" />
+                <circle class="sg-node s4" cx="222" cy="104" r="3.8" fill="#00F0B5" />
+                <circle class="sg-node s5" cx="54" cy="62" r="2.8" fill="#64748B" />
+                <circle class="sg-node s6" cx="268" cy="66" r="2.8" fill="#64748B" />
+                <circle class="sg-node s7" cx="254" cy="24" r="2.5" fill="#94A3B8" />
+                <circle class="sg-node s8" cx="64" cy="112" r="2.5" fill="#64748B" />
               </svg>
             </div>
-            <h3>My Skill Tree</h3>
-            <p class="card-desc">
-              Explore my technical stack through an interactive 2D D3 node
-              network. Click nodes to expand sub-skills.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
-                />
-              </svg>
-              EXPLORE
+            <div class="explore-body">
+              <div class="card-meta">
+                <span class="card-number">01</span>
+                <span class="card-category">D3 FORCE GRAPH</span>
+              </div>
+              <h3>My Skill Tree</h3>
+              <p class="card-desc">
+                An interactive 2D node network mapping languages, ML frameworks,
+                and research domains with expandable clusters.
+              </p>
+              <div class="card-footer">
+                <span>Launch Simulation</span>
+                <span class="card-ext-arrow" aria-hidden="true">→</span>
+              </div>
             </div>
           </a>
+
+          <!-- 02 Deep Learning Architecture -->
           <a
             class="card explore-card interactive"
             href="deep-learning-architecture.html"
           >
-            <div class="explore-card-top">
-              <span class="card-number">EXP.02</span>
+            <div class="explore-preview" aria-hidden="true">
               <svg
-                class="explore-motif motif-mlp"
-                viewBox="0 0 40 40"
-                aria-hidden="true"
+                class="preview-svg preview-mlp"
+                viewBox="0 0 320 140"
+                fill="none"
               >
-                <g stroke="currentColor" stroke-width="0.8" opacity="0.45">
-                  <line x1="7" y1="12" x2="20" y2="8" />
-                  <line x1="7" y1="12" x2="20" y2="20" />
-                  <line x1="7" y1="28" x2="20" y2="20" />
-                  <line x1="7" y1="28" x2="20" y2="32" />
-                  <line x1="20" y1="8" x2="33" y2="16" />
-                  <line x1="20" y1="20" x2="33" y2="16" />
-                  <line x1="20" y1="20" x2="33" y2="26" />
-                  <line x1="20" y1="32" x2="33" y2="26" />
+                <path d="M0 35h320M0 70h320M0 105h320M80 0v140M160 0v140M240 0v140" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                <!-- Layer edges -->
+                <g stroke="rgba(148,163,184,0.22)" stroke-width="0.9">
+                  <!-- L1 -> L2 -->
+                  <line x1="64" y1="40" x2="128" y2="28" />
+                  <line x1="64" y1="40" x2="128" y2="56" />
+                  <line x1="64" y1="40" x2="128" y2="84" />
+                  <line x1="64" y1="70" x2="128" y2="28" />
+                  <line x1="64" y1="70" x2="128" y2="56" />
+                  <line x1="64" y1="70" x2="128" y2="84" />
+                  <line x1="64" y1="70" x2="128" y2="112" />
+                  <line x1="64" y1="100" x2="128" y2="56" />
+                  <line x1="64" y1="100" x2="128" y2="84" />
+                  <line x1="64" y1="100" x2="128" y2="112" />
+                  <!-- L2 -> L3 -->
+                  <line x1="128" y1="28" x2="192" y2="42" />
+                  <line x1="128" y1="56" x2="192" y2="42" />
+                  <line x1="128" y1="56" x2="192" y2="70" />
+                  <line x1="128" y1="84" x2="192" y2="70" />
+                  <line x1="128" y1="84" x2="192" y2="98" />
+                  <line x1="128" y1="112" x2="192" y2="98" />
+                  <!-- L3 -> L4 -->
+                  <line x1="192" y1="42" x2="256" y2="54" />
+                  <line x1="192" y1="70" x2="256" y2="54" />
+                  <line x1="192" y1="70" x2="256" y2="86" />
+                  <line x1="192" y1="98" x2="256" y2="86" />
                 </g>
-                <circle class="motif-layer l1" cx="7" cy="12" r="2.2" fill="currentColor" />
-                <circle class="motif-layer l1" cx="7" cy="28" r="2.2" fill="currentColor" />
-                <circle class="motif-layer l2" cx="20" cy="8" r="2.2" fill="currentColor" />
-                <circle class="motif-layer l2" cx="20" cy="20" r="2.6" fill="currentColor" />
-                <circle class="motif-layer l2" cx="20" cy="32" r="2.2" fill="currentColor" />
-                <circle class="motif-layer l3" cx="33" cy="16" r="2.2" fill="currentColor" />
-                <circle class="motif-layer l3" cx="33" cy="26" r="2.2" fill="currentColor" />
+                <!-- Highlighted forward pass path -->
+                <path
+                  class="mlp-signal"
+                  d="M64 70 L128 56 L192 70 L256 54"
+                  stroke="#00F0B5"
+                  stroke-width="1.6"
+                  stroke-dasharray="14 220"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="mlp-signal delay"
+                  d="M64 100 L128 84 L192 70 L256 86"
+                  stroke="#00F0B5"
+                  stroke-width="1.3"
+                  stroke-dasharray="12 220"
+                  stroke-linecap="round"
+                />
+                <!-- L1 Input -->
+                <circle class="mlp-node l1" cx="64" cy="40" r="4.2" fill="#F2F5F8" />
+                <circle class="mlp-node l1" cx="64" cy="70" r="4.2" fill="#00F0B5" />
+                <circle class="mlp-node l1" cx="64" cy="100" r="4.2" fill="#F2F5F8" />
+                <!-- L2 Hidden -->
+                <circle class="mlp-node l2" cx="128" cy="28" r="4" fill="#94A3B8" />
+                <circle class="mlp-node l2" cx="128" cy="56" r="4.2" fill="#00F0B5" />
+                <circle class="mlp-node l2" cx="128" cy="84" r="4" fill="#F2F5F8" />
+                <circle class="mlp-node l2" cx="128" cy="112" r="4" fill="#94A3B8" />
+                <!-- L3 Hidden -->
+                <circle class="mlp-node l3" cx="192" cy="42" r="4" fill="#F2F5F8" />
+                <circle class="mlp-node l3" cx="192" cy="70" r="4.5" fill="#00F0B5" />
+                <circle class="mlp-node l3" cx="192" cy="98" r="4" fill="#94A3B8" />
+                <!-- L4 Output -->
+                <circle class="mlp-node l4" cx="256" cy="54" r="4.6" fill="#00F0B5" />
+                <circle class="mlp-node l4" cx="256" cy="86" r="4.2" fill="#F2F5F8" />
               </svg>
             </div>
-            <h3>Deep Learning Scrollytelling</h3>
-            <p class="card-desc">
-              A visually stunning 3D interactive breakdown of a custom
-              Multi-Layer Perceptron architecture.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
-                />
-              </svg>
-              EXPLORE
+            <div class="explore-body">
+              <div class="card-meta">
+                <span class="card-number">02</span>
+                <span class="card-category">3D SCROLLYTELLING</span>
+              </div>
+              <h3>Deep Learning Architecture</h3>
+              <p class="card-desc">
+                A step-by-step 3D walkthrough of a Multi-Layer Perceptron,
+                covering forward passes, activations, and backpropagation.
+              </p>
+              <div class="card-footer">
+                <span>Launch Simulation</span>
+                <span class="card-ext-arrow" aria-hidden="true">→</span>
+              </div>
             </div>
           </a>
+
+          <!-- 03 Federated Edge AI -->
           <a
             class="card explore-card interactive"
             href="federated-learning.html"
           >
-            <div class="explore-card-top">
-              <span class="card-number">EXP.03</span>
+            <div class="explore-preview" aria-hidden="true">
               <svg
-                class="explore-motif motif-orbit"
-                viewBox="0 0 40 40"
-                aria-hidden="true"
+                class="preview-svg preview-fed"
+                viewBox="0 0 320 140"
+                fill="none"
               >
+                <path d="M0 35h320M0 70h320M0 105h320M80 0v140M160 0v140M240 0v140" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                <!-- Concentric orbital rings -->
                 <ellipse
-                  cx="20"
-                  cy="20"
-                  rx="15"
-                  ry="6.5"
-                  fill="none"
-                  stroke="currentColor"
+                  cx="160"
+                  cy="70"
+                  rx="76"
+                  ry="28"
+                  stroke="rgba(148,163,184,0.28)"
                   stroke-width="1"
-                  opacity="0.55"
-                  transform="rotate(-24 20 20)"
+                  transform="rotate(-14 160 70)"
                 />
                 <ellipse
-                  class="motif-ring"
-                  cx="20"
-                  cy="20"
-                  rx="15"
-                  ry="6.5"
-                  fill="none"
-                  stroke="currentColor"
+                  class="fed-ring"
+                  cx="160"
+                  cy="70"
+                  rx="76"
+                  ry="28"
+                  stroke="rgba(0,240,181,0.42)"
                   stroke-width="1"
-                  opacity="0.55"
-                  transform="rotate(36 20 20)"
+                  stroke-dasharray="6 6"
+                  transform="rotate(20 160 70)"
                 />
-                <circle cx="20" cy="20" r="3.4" fill="currentColor" />
-                <circle class="motif-sat" cx="34" cy="14" r="2" fill="currentColor" />
-                <circle class="motif-sat s2" cx="7" cy="26" r="1.8" fill="currentColor" />
+                <!-- Sync spokes -->
+                <g stroke="rgba(0,240,181,0.26)" stroke-width="1" stroke-dasharray="2 3">
+                  <line x1="160" y1="70" x2="92" y2="54" />
+                  <line x1="160" y1="70" x2="232" y2="56" />
+                  <line x1="160" y1="70" x2="114" y2="100" />
+                  <line x1="160" y1="70" x2="212" y2="96" />
+                </g>
+                <!-- Central aggregator pulse -->
+                <circle class="fed-pulse" cx="160" cy="70" r="14" stroke="#00F0B5" stroke-width="1" opacity="0.5" />
+                <circle cx="160" cy="70" r="7" fill="#00F0B5" />
+                <!-- Satellite edge devices -->
+                <circle class="fed-sat s1" cx="92" cy="54" r="4" fill="#F2F5F8" />
+                <circle class="fed-sat s2" cx="232" cy="56" r="4" fill="#F2F5F8" />
+                <circle class="fed-sat s3" cx="114" cy="100" r="3.6" fill="#94A3B8" />
+                <circle class="fed-sat s4" cx="212" cy="96" r="3.6" fill="#00F0B5" />
               </svg>
             </div>
-            <h3>Federated Edge AI</h3>
-            <p class="card-desc">
-              A 3D simulation of Federated Learning and decentralized Edge AI
-              model deployment across the globe.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
-                />
-              </svg>
-              EXPLORE
+            <div class="explore-body">
+              <div class="card-meta">
+                <span class="card-number">03</span>
+                <span class="card-category">DISTRIBUTED ML</span>
+              </div>
+              <h3>Federated Edge AI</h3>
+              <p class="card-desc">
+                An interactive simulation of decentralized model training and
+                weight aggregation across distributed edge nodes.
+              </p>
+              <div class="card-footer">
+                <span>Launch Simulation</span>
+                <span class="card-ext-arrow" aria-hidden="true">→</span>
+              </div>
             </div>
           </a>
         </div>
       </section>
 
-      <!-- Arcade Section -->
-      <section class="explore-section" id="arcade" style="display: none">
-        <div class="section-header">
-          <h2 class="section-title">&gt; /vault/arcade_games</h2>
-          <p class="section-subtitle">
-            [ SELECT A MODULE TO INITIATE SIMULATION ]
+      <!-- Editorial Closing Section -->
+      <section class="contact-section" id="contact">
+        <div class="contact-inner">
+          <p class="section-index">03 / CONTACT</p>
+          <h2 class="contact-heading">Let's build edge-first AI.</h2>
+          <p class="contact-lead">
+            Open to machine learning engineering roles, research collaborations,
+            and interesting edge-inference problems.
           </p>
-        </div>
-        <div class="grid-ui">
-          <div
-            class="card interactive"
-            onclick="openGame('arcade/index.html#/stage-2')"
-            onkeydown="if(event.key==='Enter'||event.key===' ') this.click();"
-            role="button"
-            tabindex="0"
-          >
-            <span class="card-number">GAME.01</span>
-            <h3>Cyber Maze</h3>
-            <p class="card-desc">
-              Navigate the digital labyrinth. Grid physics mapping.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              EXECUTE
-            </div>
+
+          <div class="contact-actions">
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="copy-email-btn interactive"
+              data-email="tanishmittal2212@gmail.com"
+            >
+              <span class="copy-email-text">tanishmittal2212@gmail.com</span>
+              <span class="copy-email-badge" id="copy-email-badge">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  aria-hidden="true"
+                >
+                  <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" />
+                  <path d="M3 10.5H2.5A1.5 1.5 0 0 1 1 9V2.5A1.5 1.5 0 0 1 2.5 1H9a1.5 1.5 0 0 1 1.5 1.5V3" />
+                </svg>
+                <span>Copy</span>
+              </span>
+            </button>
+
+            <a
+              class="contact-mail-link interactive"
+              href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tanishmittal2212@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Compose Email ↗
+            </a>
           </div>
-          <div
-            class="card interactive"
-            onclick="openGame('arcade/index.html#/stage-3')"
-            onkeydown="if(event.key==='Enter'||event.key===' ') this.click();"
-            role="button"
-            tabindex="0"
-          >
-            <span class="card-number">GAME.02</span>
-            <h3>Flappy Terminal</h3>
-            <p class="card-desc">
-              A retro avoidance clone inside the mainframe.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              EXECUTE
-            </div>
-          </div>
-          <div
-            class="card interactive"
-            onclick="openGame('arcade/index.html#/stage-4')"
-            onkeydown="if(event.key==='Enter'||event.key===' ') this.click();"
-            role="button"
-            tabindex="0"
-          >
-            <span class="card-number">GAME.03</span>
-            <h3>Twist Puzzle</h3>
-            <p class="card-desc">
-              Spatial reasoning challenge. Rotate nodes to align.
-            </p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              EXECUTE
-            </div>
-          </div>
-          <div
-            class="card interactive"
-            onclick="openGame('arcade/index.html#/stage-6')"
-            onkeydown="if(event.key==='Enter'||event.key===' ') this.click();"
-            role="button"
-            tabindex="0"
-          >
-            <span class="card-number">GAME.05</span>
-            <h3>Devil's Challenge</h3>
-            <p class="card-desc">The ultimate logical showdown simulation.</p>
-            <div class="card-action">
-              <svg class="icon icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-              EXECUTE
-            </div>
+
+          <div class="contact-socials" aria-label="Social profiles">
+            <a
+              href="https://github.com/tanish-ml"
+              class="social-link interactive"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub ↗
+            </a>
+            <a
+              href="https://www.linkedin.com/in/tanish-mittal-42318924a/"
+              class="social-link interactive"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn ↗
+            </a>
+            <a
+              href="https://www.instagram.com/nottanishmittal/"
+              class="social-link interactive"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Instagram ↗
+            </a>
           </div>
         </div>
       </section>
 
-      <!-- Game Modal -->
+      <!-- Hidden Game Modal (kept for legacy deep links) -->
       <div id="game-modal">
         <button
           type="button"
           class="close-btn interactive"
           onclick="closeGame()"
         >
-          [ SHUTDOWN_SIMULATION ]
+          Close Simulation
         </button>
         <iframe id="game-frame" title="Arcade Simulation" src=""></iframe>
       </div>
@@ -852,18 +1107,13 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <p class="footer-copy">&gt; TANISH_MITTAL // BUILT FOR THE EDGE</p>
+        <p class="footer-copy">© 2026 Tanish Mittal · Edge AI &amp; ML</p>
+        <p class="footer-colophon">Obsidian Lab · Space Grotesk · Three.js</p>
         <div class="footer-links">
-          <a href="#about" class="interactive">ABOUT</a>
-          <a href="#projects" class="interactive">PROJECTS</a>
-          <a href="#explore" class="interactive">EXPLORE</a>
-          <a
-            href="https://github.com/tanish-ml"
-            class="interactive"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GITHUB</a
-          >
+          <a href="#about" class="interactive">Top</a>
+          <a href="#projects" class="interactive">Projects</a>
+          <a href="#explore" class="interactive">Explore</a>
+          <a href="#contact" class="interactive">Contact</a>
         </div>
       </div>
     </footer>

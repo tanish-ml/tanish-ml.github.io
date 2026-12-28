@@ -15,63 +15,78 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 300);
+      }, 280);
     }
   });
 });
+
+// --- PALETTE: Restrained 3-Tier Obsidian / Teal / Porcelain Hierarchy ---
+const TIER_COLORS = {
+  root: "#F2F5F8",
+  tier1: "#00F0B5",
+  tier2: "#94A3B8",
+  tier3: "#64748B",
+  active: "#00F0B5",
+  bg: "#05070A",
+};
+
+function getNodeColor(d) {
+  if (d.depth === 0) return TIER_COLORS.root;
+  if (d.depth === 1) return TIER_COLORS.tier1;
+  if (d.depth === 2) return TIER_COLORS.tier2;
+  return TIER_COLORS.tier3;
+}
+
+function getTierLabel(depth) {
+  if (depth === 0) return "CORE NODE";
+  if (depth === 1) return "DOMAIN";
+  if (depth === 2) return "DISCIPLINE";
+  if (depth === 3) return "SYSTEM";
+  return "SKILL";
+}
 
 // --- STRUCTURED D3 DATA ---
 const treeData = {
   name: "Tanish Mittal",
   desc: "Core System. Architecting Intelligence at the Edge.",
-  color: "#ffffff",
   children: [
     {
       name: "Technical Skills",
       desc: "The engineering core. High-performance software and AI systems.",
-      color: "#00ffcc",
       children: [
         {
           name: "Artificial Intelligence",
           desc: "The computational brain. Neural networks and classical learning.",
-          color: "#ff0055",
           children: [
             {
               name: "Deep Learning",
               desc: "High-dimensional neural architectures.",
-              color: "#ff3377",
               children: [
                 {
                   name: "PyTorch",
                   desc: "Advanced tensor computation and dynamic neural networks.",
-                  color: "#ff6699",
                 },
                 {
                   name: "Computer Vision",
                   desc: "Giving machines the ability to see and parse visual data.",
-                  color: "#ff6699",
                   children: [
                     {
                       name: "CNN",
                       desc: "Convolutional Neural Networks for spatial feature extraction.",
-                      color: "#ff99bb",
                     },
                   ],
                 },
                 {
                   name: "NLP",
                   desc: "Natural Language Processing. Teaching machines to read and generate text.",
-                  color: "#ff6699",
                   children: [
                     {
                       name: "Transformers",
                       desc: "Attention is all you need. State-of-the-art sequence models.",
-                      color: "#ff99bb",
                     },
                     {
                       name: "RNN",
                       desc: "Recurrent Neural Networks for temporal and sequential data.",
-                      color: "#ff99bb",
                     },
                   ],
                 },
@@ -80,17 +95,14 @@ const treeData = {
             {
               name: "Machine Learning",
               desc: "Classical predictive modeling and statistical inference.",
-              color: "#ff3377",
               children: [
                 {
                   name: "Scikit-Learn",
                   desc: "The standard library for baseline models and clustering.",
-                  color: "#ff6699",
                 },
                 {
                   name: "Federated Learning",
                   desc: "Decentralized, privacy-preserving AI trained across edge devices.",
-                  color: "#ff6699",
                 },
               ],
             },
@@ -99,54 +111,44 @@ const treeData = {
         {
           name: "Data Systems",
           desc: "The circulatory system. Pipelines, processing, and persistence.",
-          color: "#0055ff",
           children: [
             {
               name: "Databases",
               desc: "High-performance storage architectures.",
-              color: "#3377ff",
               children: [
                 {
                   name: "SQL",
                   desc: "Relational data structuring and complex querying.",
-                  color: "#6699ff",
                 },
                 {
                   name: "MongoDB",
                   desc: "NoSQL document storage for unstructured data.",
-                  color: "#6699ff",
                 },
                 {
                   name: "Redis",
                   desc: "In-memory data structure store for extreme speed caching.",
-                  color: "#6699ff",
                 },
                 {
                   name: "Influx",
                   desc: "Time-series database built for high-frequency telemetry.",
-                  color: "#6699ff",
                 },
               ],
             },
             {
               name: "Data Processing",
               desc: "Wrangling and streaming massive datasets.",
-              color: "#3377ff",
               children: [
                 {
                   name: "Pandas & NumPy",
                   desc: "Vectorized matrix operations and data manipulation.",
-                  color: "#6699ff",
                 },
                 {
                   name: "Kafka",
                   desc: "High-throughput distributed event streaming platform.",
-                  color: "#6699ff",
                 },
                 {
                   name: "MQTT",
                   desc: "Lightweight messaging protocol optimized for IoT and Edge devices.",
-                  color: "#6699ff",
                 },
               ],
             },
@@ -155,71 +157,58 @@ const treeData = {
         {
           name: "System Design",
           desc: "Architecting scalable, resilient, and highly available backends.",
-          color: "#aa00ff",
           children: [
             {
               name: "Microservices",
               desc: "Decoupling monolithic architectures into independent, scalable services.",
-              color: "#cc66ff",
             },
             {
               name: "Distributed Systems",
               desc: "Designing for fault tolerance, consensus, and horizontal scaling.",
-              color: "#cc66ff",
             },
             {
               name: "Load Balancing",
               desc: "Efficiently routing traffic across multiple server instances.",
-              color: "#cc66ff",
             },
             {
               name: "API Gateways",
               desc: "Managing authentication, rate limiting, and routing for external clients.",
-              color: "#cc66ff",
             },
           ],
         },
         {
           name: "Software & Web",
           desc: "The interface. Bridging complex models to human interaction.",
-          color: "#00ffcc",
           children: [
             {
               name: "Backend APIs",
               desc: "Serving ML models to the web securely and rapidly.",
-              color: "#33ffdd",
               children: [
                 {
                   name: "Flask & FastAPI",
                   desc: "High-performance Python routing and inference serving.",
-                  color: "#66ffee",
                 },
                 {
                   name: "Firebase",
                   desc: "Real-time backend-as-a-service and authentication.",
-                  color: "#66ffee",
                 },
               ],
             },
             {
               name: "Frontend",
               desc: "User-facing architecture and visualizations.",
-              color: "#33ffdd",
               children: [
                 {
                   name: "WebDev",
                   desc: "HTML, CSS, JavaScript, and modern WebGL.",
-                  color: "#66ffee",
                 },
                 {
                   name: "Streamlit",
                   desc: "Rapid dashboarding and data-app prototyping.",
-                  color: "#66ffee",
                 },
                 {
                   name: "UI/UX",
-                  desc: "Designing intuitive, cyberpunk-inspired user experiences.",
-                  color: "#66ffee",
+                  desc: "Designing intuitive, high-precision technical interfaces.",
                 },
               ],
             },
@@ -228,22 +217,18 @@ const treeData = {
         {
           name: "DevOps & Cloud",
           desc: "The infrastructure. Scalability and version control.",
-          color: "#ffaa00",
           children: [
             {
               name: "AWS",
               desc: "Amazon Web Services. Cloud compute, S3, and scalable ML deployment.",
-              color: "#ffbb33",
             },
             {
               name: "Docker",
               desc: "Containerizing environments to ensure 'it works on my machine' works everywhere.",
-              color: "#ffbb33",
             },
             {
               name: "Git",
               desc: "Distributed version control and collaborative repository management.",
-              color: "#ffbb33",
             },
           ],
         },
@@ -252,32 +237,26 @@ const treeData = {
     {
       name: "Non-Technical Skills",
       desc: "The human element. Strategy, leadership, and execution.",
-      color: "#ffff00",
       children: [
         {
           name: "Communication",
           desc: "Translating complex mathematical concepts into clear business value for stakeholders.",
-          color: "#ffff66",
         },
         {
           name: "Dedication",
           desc: "Relentless pursuit of optimization and seeing complex projects through to completion.",
-          color: "#ffff66",
         },
         {
           name: "Problem Solving",
           desc: "Analytical mindset to break down seemingly impossible architectures into viable steps.",
-          color: "#ffff66",
         },
         {
           name: "Cross-functional Leadership",
           desc: "Bridging the gap between Data Scientists, Backend Engineers, and Product Managers.",
-          color: "#ffff66",
         },
         {
           name: "Agile Execution",
           desc: "Iterative development, sprint planning, and rapid prototyping in fast-paced environments.",
-          color: "#ffff66",
         },
       ],
     },
@@ -285,19 +264,16 @@ const treeData = {
 };
 
 // --- D3.js 2D TREE LOGIC ---
-
 const container = document.getElementById("tree-container");
 let width = container.clientWidth || window.innerWidth;
 let height = container.clientHeight || window.innerHeight;
 
-// Node sizing (vertical and horizontal spacing)
-const dy = Math.max(210, Math.min(280, width / 5.2)); // Horizontal distance between levels
-const dx = 64; // Vertical distance between nodes so hitboxes never overlap
+const dy = Math.max(210, Math.min(265, width / 5.4));
+const dx = 48;
 
-// Initialize Zoom behavior
 const zoom = d3
   .zoom()
-  .scaleExtent([0.3, 3])
+  .scaleExtent([0.25, 3])
   .on("zoom", (event) => {
     g.attr("transform", event.transform);
   });
@@ -309,8 +285,9 @@ const svg = d3
   .attr("height", height)
   .call(zoom)
   .on("click", () => {
-    // Close terminal if clicking empty space
     document.getElementById("terminal-popup").classList.remove("visible");
+    selectedNodeId = null;
+    updateActiveHighlight();
   });
 
 const g = svg.append("g");
@@ -321,52 +298,92 @@ const root = d3.hierarchy(treeData);
 root.x0 = 0;
 root.y0 = 0;
 
-// Start with level-0 (Tanish Mittal) and level-1 (Technical / Non-Technical Skills) expanded
+let selectedNodeId = null;
+
+// Keep level-0 and level-1 expanded on initial load
 root.descendants().forEach((d, i) => {
   d.id = i;
-  d._children = d.children; // Save children state
+  d._children = d.children;
   if (d.depth >= 2) {
-    d.children = null; // Collapse nodes deeper than level 1
+    d.children = null;
   }
 });
 
+function getActiveAncestorIds(node) {
+  const ids = new Set();
+  let current = node;
+  while (current) {
+    ids.add(current.id);
+    current = current.parent;
+  }
+  return ids;
+}
+
+function updateActiveHighlight() {
+  const activeNode =
+    selectedNodeId !== null
+      ? root.descendants().find((d) => d.id === selectedNodeId)
+      : null;
+  const activeIds = activeNode ? getActiveAncestorIds(activeNode) : new Set();
+
+  g.selectAll("g.node").classed("is-selected", (d) => d.id === selectedNodeId);
+
+  g.selectAll("g.node circle.visual-node")
+    .style("stroke", (d) =>
+      d.id === selectedNodeId || activeIds.has(d.id)
+        ? TIER_COLORS.active
+        : getNodeColor(d),
+    )
+    .style("fill", (d) => {
+      if (d.id === selectedNodeId) return TIER_COLORS.active;
+      if (d._children && !d.children) return getNodeColor(d);
+      return TIER_COLORS.bg;
+    });
+
+  g.selectAll("path.link")
+    .style("stroke", (d) =>
+      activeIds.has(d.target.id)
+        ? TIER_COLORS.active
+        : d.target.depth === 1
+          ? "rgba(0, 240, 181, 0.35)"
+          : "rgba(148, 163, 184, 0.28)",
+    )
+    .style("stroke-opacity", (d) =>
+      activeIds.has(d.target.id) ? 0.9 : 0.65,
+    );
+}
+
+// Compute fit transform using real rendered SVG getBBox() of <g>
 function computeFitTransform() {
-  const nodes = root.descendants();
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
+  const bbox = g.node().getBBox();
+  if (!bbox || bbox.width === 0 || bbox.height === 0) {
+    return d3.zoomIdentity.translate(width / 2, height / 2).scale(0.85);
+  }
 
-  nodes.forEach((d) => {
-    if (d.x < minX) minX = d.x;
-    if (d.x > maxX) maxX = d.x;
-    if (d.y < minY) minY = d.y;
-    if (d.y > maxY) maxY = d.y;
-  });
+  const isMobile = width < 768;
+  const padTop = isMobile ? 76 : 92;
+  const padBottom = isMobile ? 140 : 120;
+  const padLeft = isMobile ? 32 : 72;
+  const padRight = isMobile ? 56 : 72;
 
-  const padLeft = width < 768 ? 50 : 185;
-  const padRight = width < 768 ? 140 : 260;
-  const padTop = width < 768 ? 130 : 120;
-  const padBottom = width < 768 ? 160 : 110;
-
-  const treeWidth = Math.max(maxY - minY, 1);
-  const treeHeight = Math.max(maxX - minX, 1);
-  const availW = Math.max(width - padLeft - padRight, 200);
-  const availH = Math.max(height - padTop - padBottom, 200);
+  const availW = Math.max(width - padLeft - padRight, 180);
+  const availH = Math.max(height - padTop - padBottom, 180);
 
   const scale = Math.max(
-    0.45,
-    Math.min(1.05, Math.min(availW / treeWidth, availH / treeHeight)),
+    0.35,
+    Math.min(1.08, Math.min(availW / bbox.width, availH / bbox.height)),
   );
-  const centerY = (minY + maxY) / 2;
-  const centerX = (minX + maxX) / 2;
 
-  const tx = padLeft + availW / 2 - centerY * scale;
-  const ty = padTop + availH / 2 - centerX * scale;
+  const bboxCenterX = bbox.x + bbox.width / 2;
+  const bboxCenterY = bbox.y + bbox.height / 2;
+
+  const tx = padLeft + availW / 2 - bboxCenterX * scale;
+  const ty = padTop + availH / 2 - bboxCenterY * scale;
+
   return d3.zoomIdentity.translate(tx, ty).scale(scale);
 }
 
-function fitTreeToView(duration = 500) {
+function fitTreeToView(duration = 450) {
   const target = computeFitTransform();
   if (duration > 0) {
     svg.transition().duration(duration).call(zoom.transform, target);
@@ -375,8 +392,12 @@ function fitTreeToView(duration = 500) {
   }
 }
 
-update(root);
-fitTreeToView(0);
+selectedNodeId = root.id;
+update(root, 0);
+// Wait one frame after initial label pill measurement so getBBox() is exact
+requestAnimationFrame(() => {
+  fitTreeToView(0);
+});
 updateTerminal(root);
 
 // Wire Zoom HUD Controls
@@ -399,14 +420,14 @@ if (zoomOutBtn) {
 if (zoomResetBtn) {
   zoomResetBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    fitTreeToView(500);
+    fitTreeToView(450);
   });
 }
 
 function updateLabelPill(nodeGroup) {
-  const padX = 7;
-  const padY = 3.5;
-  nodeGroup.each(function (d) {
+  const padX = 8;
+  const padY = 4;
+  nodeGroup.each(function () {
     const group = d3.select(this);
     const textEl = group.select("text").node();
     if (!textEl) return;
@@ -418,20 +439,16 @@ function updateLabelPill(nodeGroup) {
       .attr("width", Math.max(bbox.width + padX * 2, 0))
       .attr("height", Math.max(bbox.height + padY * 2, 0))
       .attr("rx", 4)
-      .attr("ry", 4)
-      .style("stroke", `${d.data.color}55`);
+      .attr("ry", 4);
   });
 }
 
-function update(source) {
-  const duration = 500;
+function update(source, duration = 420) {
   const nodes = root.descendants().reverse();
   const links = root.links();
 
-  // Compute the new tree layout
   tree(root);
 
-  // Normalize for fixed-depth
   nodes.forEach((d) => {
     d.y = d.depth * dy;
   });
@@ -439,93 +456,100 @@ function update(source) {
   // --- NODES ---
   const node = g.selectAll("g.node").data(nodes, (d) => d.id);
 
-  // Enter any new nodes at the parent's previous position
   const nodeEnter = node
     .enter()
     .append("g")
     .attr("class", "node")
-    .attr("transform", (d) => `translate(${source.y0},${source.x0})`)
+    .attr("transform", () => `translate(${source.y0},${source.x0})`)
     .on("click", (event, d) => {
-      event.stopPropagation(); // Prevent background click from closing UI immediately
-
-      // Toggle children
+      event.stopPropagation();
       if (d.children) {
         d._children = d.children;
         d.children = null;
-      } else {
+      } else if (d._children) {
         d.children = d._children;
       }
-      update(d);
-      centerNode(d);
+      selectedNodeId = d.id;
+      update(d, 400);
       updateTerminal(d);
+      setTimeout(() => fitTreeToView(450), 420);
     });
-  // Add invisible hitbox sized so adjacent nodes (dx=64) never overlap
+
   nodeEnter
     .append("circle")
     .attr("class", "hitbox")
-    .attr("r", 26)
+    .attr("r", 22)
     .style("fill", "transparent")
     .style("cursor", "pointer");
 
-  // Add visual Circle
   nodeEnter
     .append("circle")
     .attr("class", "visual-node")
     .attr("r", 1e-6)
-    .style("fill", (d) => (d._children ? d.data.color : "#010302"))
-    .style("stroke", (d) => d.data.color);
+    .style("fill", (d) => (d._children ? getNodeColor(d) : TIER_COLORS.bg))
+    .style("stroke", (d) => getNodeColor(d))
+    .style("stroke-width", "1.75px");
 
-  // Dark rounded pill backing behind node text labels
   nodeEnter
     .append("rect")
     .attr("class", "label-bg")
-    .style("opacity", 1e-6);
+    .style("opacity", duration === 0 ? 1 : 1e-6);
 
-  // Add Text labels
   nodeEnter
     .append("text")
     .attr("dy", ".35em")
-    .attr("x", (d) => (d.children ? -14 : 14)) // Left if expanded, Right if collapsed/leaf
+    .attr("x", (d) => (d.children ? -14 : 14))
     .attr("text-anchor", (d) => (d.children ? "end" : "start"))
     .text((d) => d.data.name)
-    .style("fill-opacity", 1e-6)
-    .style("fill", (d) => (d.data.color === "#ffffff" ? "#ffffff" : "#e8f5f0"));
+    .style("fill-opacity", duration === 0 ? 1 : 1e-6)
+    .style("fill", (d) =>
+      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#E2F8F2" : "#CBD5E1",
+    );
 
   const nodeUpdate = nodeEnter.merge(node);
 
-  // Update text alignment and pill backing synchronously so dimensions are accurate
   nodeUpdate
     .select("text")
     .attr("x", (d) => (d.children ? -14 : 14))
-    .attr("text-anchor", (d) => (d.children ? "end" : "start"));
+    .attr("text-anchor", (d) => (d.children ? "end" : "start"))
+    .style("fill", (d) =>
+      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#E2F8F2" : "#CBD5E1",
+    );
 
   updateLabelPill(nodeUpdate);
 
-  // Transition to the proper position for the node
-  nodeUpdate
-    .transition()
-    .duration(duration)
-    .attr("transform", (d) => `translate(${d.y},${d.x})`);
+  const nodeT =
+    duration > 0 ? nodeUpdate.transition().duration(duration) : nodeUpdate;
+  nodeT.attr("transform", (d) => `translate(${d.y},${d.x})`);
 
-  // Update the node attributes and style
   nodeUpdate
     .select("circle.visual-node")
-    .attr("r", 6.5)
-    .style("fill", (d) =>
-      d._children && !d.children ? d.data.color : "#010302",
-    )
-    .style("stroke", (d) => d.data.color)
-    .style("stroke-width", (d) => (d._children && !d.children ? "0px" : "2px")); // Solid if closed, hollow if open
+    .attr("r", (d) => (d.depth === 0 ? 7.5 : d.depth === 1 ? 6 : 5))
+    .style("stroke-width", (d) =>
+      d._children && !d.children ? "1.5px" : "2px",
+    );
 
-  nodeUpdate.select("rect.label-bg").transition().duration(duration).style("opacity", 1);
-  nodeUpdate.select("text").transition().duration(duration).style("fill-opacity", 1);
+  if (duration > 0) {
+    nodeUpdate
+      .select("rect.label-bg")
+      .transition()
+      .duration(duration)
+      .style("opacity", 1);
+    nodeUpdate
+      .select("text")
+      .transition()
+      .duration(duration)
+      .style("fill-opacity", 1);
+  } else {
+    nodeUpdate.select("rect.label-bg").style("opacity", 1);
+    nodeUpdate.select("text").style("fill-opacity", 1);
+  }
 
-  // Remove exiting nodes
   const nodeExit = node
     .exit()
     .transition()
     .duration(duration)
-    .attr("transform", (d) => `translate(${source.y},${source.x})`)
+    .attr("transform", () => `translate(${source.y},${source.x})`)
     .remove();
 
   nodeExit.select("circle.visual-node").attr("r", 1e-6);
@@ -535,82 +559,69 @@ function update(source) {
   // --- LINKS ---
   const link = g.selectAll("path.link").data(links, (d) => d.target.id);
 
-  // Enter any new links at the parent's previous position
   const linkEnter = link
     .enter()
     .insert("path", "g")
     .attr("class", "link")
-    .style("stroke", (d) => d.target.data.color)
-    .attr("d", (d) => {
+    .attr("d", () => {
       const o = { x: source.x0, y: source.y0 };
       return diagonal(o, o);
     });
 
   const linkUpdate = linkEnter.merge(link);
+  const linkT =
+    duration > 0 ? linkUpdate.transition().duration(duration) : linkUpdate;
+  linkT.attr("d", (d) => diagonal(d.source, d.target));
 
-  // Transition back to the parent element position
-  linkUpdate
-    .transition()
-    .duration(duration)
-    .attr("d", (d) => diagonal(d.source, d.target));
-
-  // Remove any exiting links
   link
     .exit()
     .transition()
     .duration(duration)
-    .attr("d", (d) => {
+    .attr("d", () => {
       const o = { x: source.x, y: source.y };
       return diagonal(o, o);
     })
     .remove();
 
-  // Store the old positions for transition
   nodes.forEach((d) => {
     d.x0 = d.x;
     d.y0 = d.y;
   });
+
+  updateActiveHighlight();
 }
 
-// Smooth curved path generation
 function diagonal(s, d) {
   return `M ${s.y} ${s.x}
-                C ${(s.y + d.y) / 2} ${s.x},
-                  ${(s.y + d.y) / 2} ${d.x},
-                  ${d.y} ${d.x}`;
-}
-
-// Smooth Camera Movement (Pan to center the clicked node)
-function centerNode(source) {
-  const scale = d3.zoomTransform(svg.node()).k;
-  let x = -source.y0;
-  let y = -source.x0;
-
-  // Offset slightly to the left so the expanded children appear in the center
-  x = x * scale + width / 4;
-  y = y * scale + height / 2;
-
-  svg
-    .transition()
-    .duration(750)
-    .call(zoom.transform, d3.zoomIdentity.translate(x, y).scale(scale));
+          C ${(s.y + d.y) / 2} ${s.x},
+            ${(s.y + d.y) / 2} ${d.x},
+            ${d.y} ${d.x}`;
 }
 
 function updateTerminal(d) {
   const terminal = document.getElementById("terminal-popup");
-  document.getElementById("terminal-title").innerText = "> " + d.data.name;
-  document.getElementById("terminal-desc").innerText = d.data.desc;
+  const tierEl = document.getElementById("terminal-tier");
+  const countEl = document.getElementById("terminal-count");
+  const titleEl = document.getElementById("terminal-title");
+  const descEl = document.getElementById("terminal-desc");
 
-  terminal.style.borderColor = d.data.color;
-  terminal.style.borderLeftColor = d.data.color;
-  document.getElementById("terminal-title").style.color = d.data.color;
-  document.getElementById("terminal-title").style.textShadow =
-    `0 0 10px ${d.data.color}80`;
+  const childList = d.children || d._children;
+  const childCount = childList ? childList.length : 0;
 
+  tierEl.textContent = getTierLabel(d.depth);
+  countEl.textContent =
+    childCount === 0
+      ? "LEAF NODE"
+      : `${String(childCount).padStart(2, "0")} ${childCount === 1 ? "BRANCH" : "BRANCHES"}`;
+  titleEl.textContent = d.data.name;
+  descEl.textContent = d.data.desc;
+
+  terminal.style.borderTopColor =
+    d.depth === 0 ? TIER_COLORS.root : TIER_COLORS.active;
   terminal.classList.add("visible");
 }
 
-// --- PARTICLE FIELD LOGIC (Reacts to D3 Nodes) ---
+// --- SUBTLE DPR-AWARE STARFIELD ---
 const canvas = document.getElementById("particle-canvas");
 const ctx = canvas.getContext("2d");
 let pWidth = window.innerWidth;
@@ -630,19 +641,19 @@ function sizeParticleCanvas() {
 sizeParticleCanvas();
 
 const particles = [];
-const numParticles = 320;
-
-// Adaptive performance: cut particles by 50%
-const limit = window.reduceParticles
+const numParticles = 140;
+const initialLimit = window.reduceParticles
   ? Math.floor(numParticles / 2)
   : numParticles;
-for (let i = 0; i < limit; i++) {
+
+for (let i = 0; i < initialLimit; i++) {
   particles.push({
     x: Math.random() * pWidth,
     y: Math.random() * pHeight,
-    vx: (Math.random() - 0.5) * 0.5,
-    vy: (Math.random() - 0.5) * 0.5,
-    baseRadius: Math.random() * 1.8 + 0.8,
+    vx: (Math.random() - 0.5) * 0.18,
+    vy: (Math.random() - 0.5) * 0.18,
+    baseRadius: Math.random() * 1.15 + 0.55,
+    alpha: Math.random() * 0.18 + 0.08,
   });
 }
 
@@ -660,73 +671,23 @@ function animateParticles() {
   }
   ctx.clearRect(0, 0, pWidth, pHeight);
 
-  // Get current D3 zoom transform
-  const transform = d3.zoomTransform(svg.node());
-  const scale = transform.k;
-  const tx = transform.x;
-  const ty = transform.y;
-
-  // Grab the currently bound visible node data from the SVG
-  const activeNodesData = [];
-  svg.selectAll("g.node").each(function (d) {
-    activeNodesData.push(d);
-  });
-
   const maxCount = window.reduceParticles
     ? Math.floor(particles.length / 2)
     : particles.length;
 
   for (let i = 0; i < maxCount; i++) {
     const p = particles[i];
-    // Normal wandering movement
     p.x += p.vx;
     p.y += p.vy;
 
-    // Wrap around edges
     if (p.x < 0) p.x = pWidth;
     if (p.x > pWidth) p.x = 0;
     if (p.y < 0) p.y = pHeight;
     if (p.y > pHeight) p.y = 0;
 
-    // Repel from D3 Nodes
-    let repulseX = 0;
-    let repulseY = 0;
-
-    activeNodesData.forEach((d) => {
-      const screenX = d.y * scale + tx;
-      const screenY = d.x * scale + ty;
-
-      const ddx = p.x - screenX;
-      const ddy = p.y - screenY;
-      const distance = Math.sqrt(ddx * ddx + ddy * ddy);
-
-      const repelRadius = 150 * scale;
-
-      if (distance < repelRadius && distance > 0) {
-        const force = (repelRadius - distance) / repelRadius;
-        repulseX += (ddx / distance) * force * 5;
-        repulseY += (ddy / distance) * force * 5;
-
-        // Draw connecting energy tether if very close
-        if (distance < repelRadius * 0.6) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(screenX, screenY);
-          ctx.strokeStyle = `rgba(0, 255, 204, ${0.3 * force})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    });
-
-    // Apply forces
-    p.x += repulseX;
-    p.y += repulseY;
-
-    // Draw Particle
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.baseRadius, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+    ctx.fillStyle = `rgba(242, 245, 248, ${p.alpha})`;
     ctx.fill();
   }
 
@@ -742,7 +703,8 @@ document.addEventListener("visibilitychange", () => {
 
 animateParticles();
 
-// Handle Window Resize properly
+// Handle Window Resize with Auto-Fit Re-centering
+let resizeTimer = null;
 window.addEventListener("resize", () => {
   const prevW = pWidth || 1;
   const prevH = pHeight || 1;
@@ -756,4 +718,9 @@ window.addEventListener("resize", () => {
   width = container.clientWidth || window.innerWidth;
   height = container.clientHeight || window.innerHeight;
   svg.attr("width", width).attr("height", height);
+
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    fitTreeToView(300);
+  }, 120);
 });

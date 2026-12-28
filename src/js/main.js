@@ -55,20 +55,23 @@ window.closeGame = function () {
 function syncSFXButton(enabled) {
   const btn = document.getElementById("sfx-toggle");
   if (!btn) return;
-  btn.textContent = enabled ? "[SFX: ON]" : "[SFX: OFF]";
-  btn.setAttribute("aria-pressed", String(Boolean(enabled)));
+  const isOn = Boolean(enabled);
+  btn.setAttribute("aria-pressed", String(isOn));
+  btn.title = isOn ? "Sound effects: On" : "Sound effects: Off";
 }
 
 function initHUDControls() {
   const terminalBtn = document.getElementById("terminal-toggle");
+  const heroCmdBtn = document.getElementById("hero-cmd-btn");
   const sfxBtn = document.getElementById("sfx-toggle");
 
-  if (terminalBtn) {
-    terminalBtn.addEventListener("click", () => {
-      playClick();
-      openTerminalCLI();
-    });
-  }
+  const handleOpenCLI = () => {
+    playClick();
+    openTerminalCLI();
+  };
+
+  if (terminalBtn) terminalBtn.addEventListener("click", handleOpenCLI);
+  if (heroCmdBtn) heroCmdBtn.addEventListener("click", handleOpenCLI);
 
   if (sfxBtn) {
     sfxBtn.addEventListener("click", () => {
@@ -78,18 +81,22 @@ function initHUDControls() {
     });
   }
 
-  // Subtle audio feedback on interactive elements
   document.querySelectorAll(".interactive").forEach((el) => {
     el.addEventListener("pointerenter", () => {
       if (!isTouchDevice) playHover();
     });
     el.addEventListener("click", () => {
-      if (el.id === "sfx-toggle" || el.id === "terminal-toggle") return;
+      if (
+        el.id === "sfx-toggle" ||
+        el.id === "terminal-toggle" ||
+        el.id === "hero-cmd-btn"
+      ) {
+        return;
+      }
       playClick();
     });
   });
 
-  // Initialize Terminal CLI overlay
   initTerminalCLI({
     onWarp: () => {
       triggerWarpBurst();
@@ -100,6 +107,121 @@ function initHUDControls() {
       syncSFXButton(enabled);
       if (enabled) playClick();
     },
+  });
+}
+
+function initCopyEmail() {
+  const btn = document.getElementById("copy-email-btn");
+  const badge = document.getElementById("copy-email-badge");
+  if (!btn || !badge) return;
+
+  const defaultHTML = badge.innerHTML;
+  let resetTimer = null;
+
+  const copyFallback = (text) => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {
+      // ignore
+    }
+    document.body.removeChild(ta);
+  };
+
+  btn.addEventListener("click", async () => {
+    const email = btn.dataset.email || "tanishmittal2212@gmail.com";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        copyFallback(email);
+      }
+    } catch {
+      copyFallback(email);
+    }
+
+    btn.classList.add("is-copied");
+    badge.textContent = "Copied ✓";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      btn.classList.remove("is-copied");
+      badge.innerHTML = defaultHTML;
+    }, 2000);
+  });
+}
+
+function initKeyboardChords() {
+  let gArmed = false;
+  let gTimer = null;
+
+  const isTyping = (target) => {
+    if (!target) return false;
+    const tag = target.tagName;
+    return (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      target.isContentEditable
+    );
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isTyping(e.target)) return;
+
+    const key = e.key.toLowerCase();
+    if (key === "g") {
+      gArmed = true;
+      clearTimeout(gTimer);
+      gTimer = setTimeout(() => {
+        gArmed = false;
+      }, 900);
+      return;
+    }
+
+    if (!gArmed) return;
+    gArmed = false;
+    clearTimeout(gTimer);
+
+    const routes = {
+      p: () => {
+        document
+          .getElementById("projects")
+          ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      },
+      e: () => {
+        document
+          .getElementById("explore")
+          ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      },
+      s: () => {
+        window.location.href = "skill-tree.html";
+      },
+      d: () => {
+        window.location.href = "deep-learning-architecture.html";
+      },
+      f: () => {
+        window.location.href = "federated-learning.html";
+      },
+      t: () => {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+      },
+    };
+
+    if (routes[key]) {
+      e.preventDefault();
+      playClick();
+      routes[key]();
+    }
   });
 }
 
@@ -117,12 +239,12 @@ function initPageTransitions() {
       document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 300);
+      }, 260);
     }
   });
 }
 
-function initCyberCursor() {
+function initCursorReticle() {
   if (prefersReducedMotion || isTouchDevice) return;
   const cursor = document.getElementById("cyber-cursor");
   if (!cursor) return;
@@ -133,18 +255,11 @@ function initCyberCursor() {
   let curX = -100;
   let curY = -100;
 
-  const coordsEl = document.getElementById("hud-coords");
-
   window.addEventListener(
     "mousemove",
     (e) => {
       targetX = e.clientX;
       targetY = e.clientY;
-      if (coordsEl) {
-        const x = String(Math.round(e.clientX)).padStart(3, "0");
-        const y = String(Math.round(e.clientY)).padStart(3, "0");
-        coordsEl.textContent = `X:${x} Y:${y}`;
-      }
       const isHover = Boolean(
         e.target.closest(".interactive, a, button, [role='button']"),
       );
@@ -165,8 +280,8 @@ function initCyberCursor() {
   );
 
   const tick = () => {
-    curX += (targetX - curX) * 0.22;
-    curY += (targetY - curY) * 0.22;
+    curX += (targetX - curX) * 0.24;
+    curY += (targetY - curY) * 0.24;
     cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
     requestAnimationFrame(tick);
   };
@@ -182,8 +297,8 @@ function initMagneticCTA() {
     const rect = btn.getBoundingClientRect();
     const relX = e.clientX - (rect.left + rect.width / 2);
     const relY = e.clientY - (rect.top + rect.height / 2);
-    const pullX = Math.max(-8, Math.min(8, relX * 0.14));
-    const pullY = Math.max(-6, Math.min(6, relY * 0.18));
+    const pullX = Math.max(-7, Math.min(7, relX * 0.14));
+    const pullY = Math.max(-5, Math.min(5, relY * 0.16));
     btn.style.transform = `translate3d(${pullX.toFixed(1)}px, ${pullY.toFixed(1)}px, 0)`;
   });
 
@@ -192,56 +307,15 @@ function initMagneticCTA() {
   });
 }
 
-function initPortraitTilt() {
-  if (prefersReducedMotion || isTouchDevice) return;
-  const frame = document.getElementById("ascii-frame");
-  if (!frame) return;
-
-  frame.addEventListener("mousemove", (e) => {
-    const rect = frame.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    const rotateY = px * 8; // max ±4 deg
-    const rotateX = -py * 8; // max ±4 deg
-    frame.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-  });
-
-  frame.addEventListener("mouseleave", () => {
-    frame.style.transform = "rotateX(0deg) rotateY(0deg)";
-  });
-}
-
-function initMagneticCards() {
-  if (prefersReducedMotion || isTouchDevice) return;
-
-  document.querySelectorAll(".explore-card, #arcade .card").forEach((card) => {
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -4.5;
-      const rotateY = ((x - centerX) / centerX) * 4.5;
-      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
-    });
-
-    card.addEventListener("mouseleave", () => {
-      card.style.transform =
-        "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-    });
-  });
-}
-
 function initScrollTelemetry() {
   const fill = document.getElementById("circuit-spine-fill");
   const node = document.getElementById("circuit-spine-node");
-  const depthEl = document.getElementById("hud-depth");
 
   const update = () => {
     const docHeight =
       document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    const progress =
+      docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
 
     if (fill) {
       fill.style.transform = `scaleY(${progress.toFixed(4)})`;
@@ -249,9 +323,6 @@ function initScrollTelemetry() {
     if (node && fill && fill.parentElement) {
       const trackH = fill.parentElement.clientHeight;
       node.style.transform = `translate3d(0, ${(progress * trackH).toFixed(1)}px, 0)`;
-    }
-    if (depthEl) {
-      depthEl.textContent = `DEPTH: ${String(Math.round(progress * 100)).padStart(2, "0")}%`;
     }
   };
 
@@ -264,18 +335,18 @@ function initHTMLGSAP() {
   if (prefersReducedMotion) return;
 
   gsap.utils
-    .toArray("#explore .card, #explore .section-header")
+    .toArray("#explore .card, #explore .section-header, #contact .contact-inner")
     .forEach((el) => {
       gsap.from(el, {
         scrollTrigger: {
           trigger: el,
-          start: "top 90%",
+          start: "top 88%",
           toggleActions: "play none none reverse",
         },
-        y: 50,
+        y: 32,
         opacity: 0,
-        duration: 0.8,
-        ease: "back.out(1.2)",
+        duration: 0.7,
+        ease: "power3.out",
       });
     });
 }
@@ -284,7 +355,6 @@ function initDepthChamber() {
   const container = document.getElementById("projects");
   const world = document.getElementById("depth-world");
   const perspectiveEl = document.getElementById("projects-perspective");
-  const marqueeTrack = document.getElementById("tunnel-marquee-track");
   const currentCounter = document.getElementById("tunnel-current");
   const dots = Array.from(document.querySelectorAll(".tunnel-dot"));
   const slots = Array.from(document.querySelectorAll(".depth-slot")).map(
@@ -299,19 +369,16 @@ function initDepthChamber() {
 
   if (!container || !world || slots.length === 0) return;
 
-  const maxZ = 8400;
+  const spacing = 950;
+  const maxZ = (slots.length - 1) * spacing; // 6650px for 8 slots
   let lastScrollY = window.scrollY;
   let currentVelocity = 0;
-  let targetPerspective = 1200;
   let currentPerspective = 1200;
-  let marqueeOffset = 0;
-  let marqueeDir = -1;
   let lastActiveIndex = -1;
   let rafRunning = true;
 
   const isMobile = () => window.innerWidth <= 768;
 
-  // Quick-jump dot navigation
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
       if (isMobile()) return;
@@ -355,35 +422,19 @@ function initDepthChamber() {
     const rawVelocity = scrollY - lastScrollY;
     lastScrollY = scrollY;
 
-    // Smooth velocity decay for warp & marquee
     currentVelocity += (rawVelocity - currentVelocity) * 0.2;
     const speedMag = Math.min(1, Math.abs(currentVelocity) / 85);
-
-    if (Math.abs(rawVelocity) > 2) {
-      marqueeDir = rawVelocity > 0 ? -1 : 1;
-    }
-
     setScrollVelocity(speedMag * Math.sign(currentVelocity || 1));
 
-    // Warp-speed dynamic perspective: 1200px -> 750px on fast scroll
-    targetPerspective = prefersReducedMotion ? 1200 : 1200 - speedMag * 450;
+    // Dynamic scroll-velocity perspective: 1200px -> 820px
+    const targetPerspective = prefersReducedMotion
+      ? 1200
+      : 1200 - speedMag * 380;
     currentPerspective += (targetPerspective - currentPerspective) * 0.14;
     if (perspectiveEl) {
       perspectiveEl.style.perspective = `${currentPerspective.toFixed(0)}px`;
     }
 
-    // Drift background marquee and reverse direction with scroll
-    if (marqueeTrack && !prefersReducedMotion) {
-      marqueeOffset += marqueeDir * (0.65 + speedMag * 3.8);
-      const halfWidth = marqueeTrack.scrollWidth / 2;
-      if (halfWidth > 0) {
-        if (marqueeOffset <= -halfWidth) marqueeOffset += halfWidth;
-        if (marqueeOffset >= 0) marqueeOffset -= halfWidth;
-        marqueeTrack.style.transform = `translate3d(${marqueeOffset.toFixed(1)}px, 0, 0)`;
-      }
-    }
-
-    // Compute progress inside #projects
     const rect = container.getBoundingClientRect();
     const travel = rect.height - window.innerHeight;
     let progress = 0;
@@ -397,7 +448,7 @@ function initDepthChamber() {
     const currentZ = progress * maxZ;
     world.style.transform = `translate3d(0px, 0px, ${currentZ.toFixed(1)}px)`;
 
-    // Real-time depth focus & ZERO bleed-through per card
+    // Strict 1-Hero + 1-Ghost Depth Choreography
     let closestIdx = 0;
     let closestDist = Infinity;
 
@@ -413,23 +464,29 @@ function initDepthChamber() {
       let isActive = false;
       let pointerEvents = "none";
 
-      if (dz > 350) {
+      if (dz > 280) {
+        // Passed behind camera
         opacity = 0;
-        pointerEvents = "none";
-      } else if (dz > 250) {
-        // Smooth fade out as passed card exits camera
-        opacity = Math.max(0, 1 - (dz - 250) / 100);
-        pointerEvents = "none";
-      } else if (dz >= -500) {
-        // Active card window
+      } else if (dz > 180) {
+        // Smooth exit fade
+        opacity = Math.max(0, 1 - (dz - 180) / 100);
+      } else if (dz >= -480) {
+        // Active hero card
         opacity = 1;
         isActive = true;
         pointerEvents = "auto";
+      } else if (dz >= -1520) {
+        // Next ghost card (~0.28 at -950, fading cleanly to 0 past 1.6 slots)
+        const ghostT = (-480 - dz) / 470; // 0 at -480, 1 at -950
+        if (dz >= -950) {
+          opacity = 1 - ghostT * 0.72; // 1.0 -> 0.28
+        } else {
+          const tailT = (-950 - dz) / 570; // 0 at -950, 1 at -1520
+          opacity = Math.max(0, 0.28 * (1 - tailT));
+        }
       } else {
-        // Distant cards dim/soften smoothly from 0.12 to 0.55
-        const t = Math.max(0, Math.min(1, 1 - (-500 - dz) / 3400));
-        opacity = 0.12 + t * 0.43;
-        pointerEvents = "none";
+        // >1.6 slots away: completely invisible
+        opacity = 0;
       }
 
       slot.el.style.opacity = opacity.toFixed(3);
@@ -441,7 +498,7 @@ function initDepthChamber() {
     if (closestIdx !== lastActiveIndex) {
       lastActiveIndex = closestIdx;
       if (currentCounter) {
-        currentCounter.textContent = `SYS.${String(closestIdx + 1).padStart(2, "0")}`;
+        currentCounter.textContent = String(closestIdx + 1).padStart(2, "0");
       }
       dots.forEach((dot, i) => {
         dot.classList.toggle("active", i === closestIdx);
@@ -468,7 +525,13 @@ function initDepthChamber() {
   requestAnimationFrame(updateDepth);
 }
 
-function renderASCII() {
+/**
+ * Unboxed Living Interactive ASCII Silhouette Portrait
+ * - Masks out the misty/bright background of /ascii-portrait.webp
+ * - Renders ONLY the portrait silhouette on a transparent canvas
+ * - Cursor-reactive spring physics (0ms idle CPU when settled / not hovering)
+ */
+function renderLivingASCII() {
   const canvas = document.getElementById("ascii-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -476,132 +539,255 @@ function renderASCII() {
 
   const img = new Image();
   img.onload = () => {
-    const cols = 92;
+    const cols = 78;
     const aspect = img.height / img.width;
-    const rows = Math.floor(cols * aspect * 0.6);
+    const rows = Math.floor(cols * aspect * 0.62);
 
     const offCanvas = document.createElement("canvas");
     offCanvas.width = cols;
     offCanvas.height = rows;
     const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
     offCtx.drawImage(img, 0, 0, cols, rows);
-    const imgData = offCtx.getImageData(0, 0, cols, rows).data;
+    const data = offCtx.getImageData(0, 0, cols, rows).data;
 
-    const fontSize = 800 / cols;
-    const charW = fontSize * 0.6;
-    canvas.width = Math.ceil(cols * charW);
-    canvas.height = Math.ceil(rows * fontSize);
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = `bold ${fontSize}px "Courier New", monospace`;
-    ctx.textBaseline = "top";
-
-    const asciiChars =
-      ' .\\`^",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$';
-    const maxIdx = asciiChars.length - 1;
-
-    const rowsPerFrame = 10;
-    let currentRow = 0;
-
-    const drawChunk = () => {
-      const endRow = Math.min(currentRow + rowsPerFrame, rows);
-      const buckets = {
-        "#ffffff": [],
-        "#33ff33": [],
-        "#009933": [],
-      };
-
-      for (let y = currentRow; y < endRow; y++) {
-        const py = y * fontSize;
+    // Sample upper corner patches to estimate misty background color
+    const sampleBg = () => {
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      let count = 0;
+      const sampleRows = Math.max(4, Math.floor(rows * 0.14));
+      for (let y = 0; y < sampleRows; y++) {
         for (let x = 0; x < cols; x++) {
+          if (x > cols * 0.18 && x < cols * 0.82) continue;
           const idx = (y * cols + x) * 4;
-          const brightness =
-            (0.2126 * imgData[idx] +
-              0.7152 * imgData[idx + 1] +
-              0.0722 * imgData[idx + 2]) /
-            255;
-          const char = asciiChars[Math.floor(brightness * maxIdx)];
-          if (char !== " ") {
-            const color =
-              brightness > 0.6
-                ? "#ffffff"
-                : brightness > 0.3
-                  ? "#33ff33"
-                  : "#009933";
-            buckets[color].push(char, x * charW, py);
+          rSum += data[idx];
+          gSum += data[idx + 1];
+          bSum += data[idx + 2];
+          count++;
+        }
+      }
+      return count > 0
+        ? [rSum / count, gSum / count, bSum / count]
+        : [148, 162, 174];
+    };
+
+    const [bgR, bgG, bgB] = sampleBg();
+
+    const width = 560;
+    const fontSize = width / (cols * 0.62);
+    const charW = fontSize * 0.62;
+    const height = Math.ceil(rows * fontSize);
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.ceil(width * dpr);
+    canvas.height = Math.ceil(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const ramp = " .:-=+*#%@";
+    const maxIdx = ramp.length - 1;
+    const particles = [];
+
+    for (let y = 0; y < rows; y++) {
+      const ny = y / rows;
+      for (let x = 0; x < cols; x++) {
+        const nx = x / cols;
+        const idx = (y * cols + x) * 4;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
+
+        const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const distBg =
+          Math.hypot(r - bgR, g - bgG, b - bgB) / 255;
+        const warmth = (r - b) / 255;
+
+        // Soft anatomical envelope (head centered around 0.46, 0.36; shoulders flare below 0.56)
+        const inHead =
+          Math.pow((nx - 0.49) / 0.25, 2) + Math.pow((ny - 0.42) / 0.30, 2);
+        const inShoulders =
+          ny > 0.55 &&
+          Math.pow((nx - 0.44) / 0.46, 2) + Math.pow((ny - 0.94) / 0.44, 2) <
+            1.0;
+
+        // Keep dark hair/jacket, warm skin tones, or pixels distinctly separated from misty bg
+        const isDarkSubject = lum < 0.46 && (inHead < 1.35 || inShoulders);
+        const isWarmSkin = warmth > 0.08 && lum > 0.2 && inHead < 1.05;
+        const isHighContrastFeature = distBg > 0.22 && (inHead < 1.2 || inShoulders);
+
+        if (!isDarkSubject && !isWarmSkin && !isHighContrastFeature) {
+          continue;
+        }
+
+        // Feather edges near top/sides of the silhouette
+        let edgeFade = 1;
+        if (ny < 0.14) edgeFade *= ny / 0.14;
+        if (nx < 0.04) edgeFade *= nx / 0.04;
+        if (nx > 0.96) edgeFade *= (1 - nx) / 0.04;
+        if (ny > 0.94) edgeFade *= (1 - ny) / 0.06;
+        if (edgeFade < 0.18) continue;
+
+        // Map dark hair/jacket + bright face highlights cleanly for dark obsidian bg
+        const invertedTone = Math.min(
+          1,
+          Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
+        );
+        const char = ramp[Math.floor(invertedTone * maxIdx)];
+        if (char === " ") continue;
+
+        let color = "#8BA0B4";
+        if (isWarmSkin && lum > 0.48) {
+          color = "#F2F5F8";
+        } else if (distBg > 0.34 && lum > 0.56) {
+          color = "#00F0B5";
+        } else if (lum < 0.22) {
+          color = "#4B6073";
+        } else if (isWarmSkin) {
+          color = "#C8D4E0";
+        }
+
+        const homeX = x * charW + charW * 0.5;
+        const homeY = y * fontSize + fontSize * 0.5;
+        particles.push({
+          char,
+          color,
+          alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
+          homeX,
+          homeY,
+          x: homeX,
+          y: homeY,
+          vx: 0,
+          vy: 0,
+        });
+      }
+    }
+
+    ctx.font = `500 ${fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const pointer = { x: -9999, y: -9999, active: false };
+    let rafId = null;
+
+    const drawFrame = () => {
+      ctx.clearRect(0, 0, width, height);
+      const radius = 84;
+      const radiusSq = radius * radius;
+      let maxMotion = 0;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (pointer.active && !prefersReducedMotion && !isTouchDevice) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < radiusSq && dSq > 0.01) {
+            const d = Math.sqrt(dSq);
+            const force = (1 - d / radius) * 2.15;
+            p.vx += (dx / d) * force;
+            p.vy += (dy / d) * force;
           }
         }
+
+        // Smooth spring back to home position
+        const springX = (p.homeX - p.x) * 0.09;
+        const springY = (p.homeY - p.y) * 0.09;
+        p.vx = (p.vx + springX) * 0.78;
+        p.vy = (p.vy + springY) * 0.78;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        const disp =
+          Math.abs(p.homeX - p.x) +
+          Math.abs(p.homeY - p.y) +
+          Math.abs(p.vx) +
+          Math.abs(p.vy);
+        if (disp > maxMotion) maxMotion = disp;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.char, p.x, p.y);
       }
 
-      for (const [color, items] of Object.entries(buckets)) {
-        if (items.length === 0) continue;
-        ctx.fillStyle = color;
-        for (let i = 0; i < items.length; i += 3) {
-          ctx.fillText(items[i], items[i + 1], items[i + 2]);
+      ctx.globalAlpha = 1;
+
+      if (pointer.active || maxMotion > 0.08) {
+        rafId = requestAnimationFrame(drawFrame);
+      } else {
+        // Snap cleanly to home coordinates and stop rAF (0ms idle CPU)
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x = p.homeX;
+          p.y = p.homeY;
+          p.vx = 0;
+          p.vy = 0;
         }
-      }
-
-      currentRow = endRow;
-      if (currentRow < rows) {
-        requestAnimationFrame(drawChunk);
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.char, p.homeX, p.homeY);
+        }
+        ctx.globalAlpha = 1;
+        rafId = null;
       }
     };
 
-    requestAnimationFrame(drawChunk);
+    const ensureLoop = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    // Initial static paint
+    drawFrame();
+
+    if (!prefersReducedMotion && !isTouchDevice) {
+      const updatePointer = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        pointer.x = ((e.clientX - rect.left) / rect.width) * width;
+        pointer.y = ((e.clientY - rect.top) / rect.height) * height;
+        pointer.active = true;
+        ensureLoop();
+      };
+
+      canvas.addEventListener("pointermove", updatePointer, { passive: true });
+      canvas.addEventListener("pointerenter", updatePointer, { passive: true });
+      canvas.addEventListener(
+        "pointerleave",
+        () => {
+          pointer.active = false;
+          pointer.x = -9999;
+          pointer.y = -9999;
+          ensureLoop();
+        },
+        { passive: true },
+      );
+    }
   };
   img.onerror = () => console.error("Failed to load ascii-portrait.webp");
   img.src = "/ascii-portrait.webp";
 }
 
-function initCyberDecoder() {
-  const el = document.getElementById("decoder");
-  if (!el || prefersReducedMotion) return;
-
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*!";
-  let interval = null;
-
-  function scramble() {
-    let iteration = 0;
-    clearInterval(interval);
-    const targetText = el.dataset.value || "";
-
-    interval = setInterval(() => {
-      el.innerText = targetText
-        .split("")
-        .map((letter, index) => {
-          if (index < iteration) return letter;
-          return letters[Math.floor(Math.random() * letters.length)];
-        })
-        .join("");
-
-      if (iteration >= targetText.length) {
-        clearInterval(interval);
-      }
-      iteration += 1 / 3;
-    }, 30);
-  }
-
-  scramble();
-  el.addEventListener("mouseenter", scramble);
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  // Mount WebGL background immediately on first frame (no 3s delay)
+  // Mount WebGL background immediately on first frame
   requestAnimationFrame(() => initWebGL());
 
   initHUDControls();
+  initCopyEmail();
+  initKeyboardChords();
   initPageTransitions();
-  initCyberCursor();
+  initCursorReticle();
   initMagneticCTA();
-  initPortraitTilt();
-  initMagneticCards();
   initScrollTelemetry();
   initHTMLGSAP();
   initDepthChamber();
-  initCyberDecoder();
-  renderASCII();
+  renderLivingASCII();
 
-  // Close sidebar on outside click
+  // Close mobile sidebar on outside click
   document.addEventListener("click", (e) => {
     const menu = document.getElementById("sidebar");
     if (!menu || !menu.classList.contains("open")) return;

@@ -22,7 +22,7 @@ const WARP_DURATION = 1.5; // seconds
 export function setScrollVelocity(v) {
   const numeric = Number.isFinite(v) ? v : 0;
   // Softly compress large wheel/scroll spikes to a clean [0, 1.5] energy range
-  const mag = Math.min(Math.abs(numeric) * 0.025, 1.5);
+  const mag = Math.min(Math.abs(numeric) * 0.022, 1.5);
   targetScrollVelocity = Math.max(targetScrollVelocity, mag);
 }
 
@@ -45,9 +45,9 @@ function createNodeShaderMaterial(pixelRatio) {
       uMouse: { value: new THREE.Vector2(0, 0) },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uCyan: { value: new THREE.Color(0x00ffcc) },
-      uEmerald: { value: new THREE.Color(0x2ee67a) },
-      uMagenta: { value: new THREE.Color(0xff0055) },
+      uPorcelain: { value: new THREE.Color(0xeef2f6) },
+      uMint: { value: new THREE.Color(0x00f0b5) },
+      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -70,40 +70,40 @@ function createNodeShaderMaterial(pixelRatio) {
         vec3 pos = position;
         float motion = 1.0 - uReducedMotion;
 
-        // Subtle GPU neural drift
+        // Subtle, calm GPU telemetry drift
         float t = uTime * aSpeed * motion;
-        pos.x += sin(t * 0.55 + aPhase) * 2.2;
-        pos.y += cos(t * 0.42 + aPhase * 1.37) * 1.8;
-        pos.z += sin(t * 0.35 + aPhase * 0.71) * 1.6;
+        pos.x += sin(t * 0.42 + aPhase) * 1.9;
+        pos.y += cos(t * 0.34 + aPhase * 1.37) * 1.5;
+        pos.z += sin(t * 0.28 + aPhase * 0.71) * 1.3;
 
-        // Warp burst pushes outer nodes radially for hyperspace tunnel feel
-        float radialPush = 1.0 + uWarp * 0.22;
+        // Warp burst expands outer field gently radially
+        float radialPush = 1.0 + uWarp * 0.2;
         pos.xy *= radialPush;
 
         // Mouse-reactive 3D parallax layered by depth
         float depthNorm = clamp((-pos.z + 240.0) / 560.0, 0.0, 1.0);
-        pos.x += uMouse.x * (10.0 + depthNorm * 14.0) * motion;
-        pos.y += uMouse.y * (7.0 + depthNorm * 10.0) * motion;
+        pos.x += uMouse.x * (9.0 + depthNorm * 13.0) * motion;
+        pos.y += uMouse.y * (6.5 + depthNorm * 9.0) * motion;
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         float dist = max(-mvPosition.z, 1.0);
 
-        // Occasional neural firing pulse
-        float fireWave = sin(uTime * (1.2 + aSpeed * 0.7) + aPhase * 6.2831);
-        float spike = pow(max(0.0, fireWave), 16.0);
+        // Rare, surgical action-potential spike (high exponent = infrequent)
+        float fireWave = sin(uTime * (0.95 + aSpeed * 0.48) + aPhase * 6.2831);
+        float spike = pow(max(0.0, fireWave), 28.0);
         vPulse = spike * motion;
 
-        // Warp intensifies magenta firing cascade
-        float warpFlash = uWarp * smoothstep(0.4, 1.0, sin(uTime * 10.0 + aPhase * 12.0));
-        vPulse = clamp(vPulse + warpFlash * 0.75, 0.0, 1.0);
+        // Warp gently lifts firing cadence without flooding the frame
+        float warpFlash = uWarp * smoothstep(0.68, 1.0, sin(uTime * 7.5 + aPhase * 12.0));
+        vPulse = clamp(vPulse + warpFlash * 0.5, 0.0, 1.0);
 
-        float baseSize = aSize * (1.0 + vPulse * 1.35 + uWarp * 0.45);
-        gl_PointSize = clamp(baseSize * uPixelRatio * (190.0 / dist), 1.5, 42.0);
+        float baseSize = aSize * (1.0 + vPulse * 0.95 + uWarp * 0.28);
+        gl_PointSize = clamp(baseSize * uPixelRatio * (175.0 / dist), 1.25, 22.0);
 
-        // Soft emerald depth fade
-        float nearFade = smoothstep(4.0, 28.0, dist);
-        float farFade = 1.0 - smoothstep(140.0, 380.0, dist);
-        vAlpha = nearFade * farFade * (0.58 + vPulse * 0.42 + uWarp * 0.15);
+        // Restrained depth attenuation
+        float nearFade = smoothstep(5.0, 32.0, dist);
+        float farFade = 1.0 - smoothstep(135.0, 360.0, dist);
+        vAlpha = nearFade * farFade * (0.44 + vPulse * 0.36 + uWarp * 0.12);
         vType = aType;
         vDepth = clamp(dist / 320.0, 0.0, 1.0);
 
@@ -111,9 +111,9 @@ function createNodeShaderMaterial(pixelRatio) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 uCyan;
-      uniform vec3 uEmerald;
-      uniform vec3 uMagenta;
+      uniform vec3 uPorcelain;
+      uniform vec3 uMint;
+      uniform vec3 uPulseCrimson;
       uniform float uWarp;
 
       varying float vAlpha;
@@ -126,22 +126,23 @@ function createNodeShaderMaterial(pixelRatio) {
         float d = length(uv);
         if (d > 0.5) discard;
 
-        float core = smoothstep(0.18, 0.0, d);
-        float halo = smoothstep(0.5, 0.08, d) * 0.58;
+        // Crisp pinpoint core with minimal restrained halo (no loud neon bloom)
+        float core = smoothstep(0.16, 0.0, d);
+        float halo = smoothstep(0.46, 0.06, d) * 0.26;
         float glow = core + halo;
 
-        // Base color: mostly cyan #00ffcc, emerald depth tint, rare magenta #ff0055
-        vec3 baseCol = mix(uCyan, uEmerald, smoothstep(0.35, 0.9, vDepth) * 0.65);
-        if (vType > 0.86) {
-          baseCol = mix(uCyan, uMagenta, 0.78);
-        } else if (vType > 0.68) {
-          baseCol = mix(baseCol, uEmerald, 0.55);
-        }
+        // Majority porcelain white; secondary surgical mint-teal #00F0B5
+        vec3 baseCol = mix(uPorcelain, uMint, smoothstep(0.52, 0.88, vType) * 0.88);
+        // Subtle distance coolness
+        baseCol = mix(baseCol, uPorcelain * 0.72, smoothstep(0.45, 1.0, vDepth) * 0.45);
 
-        // Firing pulses briefly shift toward magenta/white hot core
-        vec3 fireCol = mix(uCyan, uMagenta, 0.7);
-        vec3 col = mix(baseCol, fireCol, vPulse * 0.75 + uWarp * 0.12);
-        col += vec3(0.45, 1.0, 0.92) * core * 0.55;
+        // Rare #FF2E63 action-potential pulse only on top-tier nodes or during spike
+        float isActionNode = step(0.935, vType);
+        vec3 pulseCol = mix(uMint, uPulseCrimson, isActionNode);
+        vec3 col = mix(baseCol, pulseCol, vPulse * (0.45 + isActionNode * 0.5) + uWarp * 0.08 * isActionNode);
+
+        // Subtle crisp center highlight
+        col += vec3(0.96, 0.98, 1.0) * core * 0.22;
 
         gl_FragColor = vec4(col, glow * vAlpha);
       }
@@ -159,9 +160,9 @@ function createSynapseShaderMaterial() {
       uMouse: { value: new THREE.Vector2(0, 0) },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uCyan: { value: new THREE.Color(0x00ffcc) },
-      uEmerald: { value: new THREE.Color(0x2ee67a) },
-      uMagenta: { value: new THREE.Color(0xff0055) },
+      uPorcelain: { value: new THREE.Color(0xc8d2de) },
+      uMint: { value: new THREE.Color(0x00f0b5) },
+      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
     },
     vertexShader: /* glsl */ `
       attribute float aPhase;
@@ -186,21 +187,21 @@ function createSynapseShaderMaterial() {
 
         // Exact same GPU displacement as nodes so synaptic endpoints stay locked
         float t = uTime * aSpeed * motion;
-        pos.x += sin(t * 0.55 + aPhase) * 2.2;
-        pos.y += cos(t * 0.42 + aPhase * 1.37) * 1.8;
-        pos.z += sin(t * 0.35 + aPhase * 0.71) * 1.6;
+        pos.x += sin(t * 0.42 + aPhase) * 1.9;
+        pos.y += cos(t * 0.34 + aPhase * 1.37) * 1.5;
+        pos.z += sin(t * 0.28 + aPhase * 0.71) * 1.3;
 
-        pos.xy *= (1.0 + uWarp * 0.22);
+        pos.xy *= (1.0 + uWarp * 0.2);
 
         float depthNorm = clamp((-pos.z + 240.0) / 560.0, 0.0, 1.0);
-        pos.x += uMouse.x * (10.0 + depthNorm * 14.0) * motion;
-        pos.y += uMouse.y * (7.0 + depthNorm * 10.0) * motion;
+        pos.x += uMouse.x * (9.0 + depthNorm * 13.0) * motion;
+        pos.y += uMouse.y * (6.5 + depthNorm * 9.0) * motion;
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         float dist = max(-mvPosition.z, 1.0);
 
-        float nearFade = smoothstep(8.0, 32.0, dist);
-        float farFade = 1.0 - smoothstep(130.0, 340.0, dist);
+        float nearFade = smoothstep(8.0, 34.0, dist);
+        float farFade = 1.0 - smoothstep(125.0, 330.0, dist);
         vFade = nearFade * farFade;
 
         vSide = aSide;
@@ -215,9 +216,9 @@ function createSynapseShaderMaterial() {
       uniform float uTime;
       uniform float uWarp;
       uniform float uReducedMotion;
-      uniform vec3 uCyan;
-      uniform vec3 uEmerald;
-      uniform vec3 uMagenta;
+      uniform vec3 uPorcelain;
+      uniform vec3 uMint;
+      uniform vec3 uPulseCrimson;
 
       varying float vSide;
       varying float vPhase;
@@ -228,16 +229,17 @@ function createSynapseShaderMaterial() {
       void main() {
         float motion = 1.0 - uReducedMotion;
 
-        // Action-potential pulse traveling along the synaptic link
-        float pulsePos = fract(uTime * (0.22 + vSpeed * 0.12 + uWarp * 0.55) * motion + vPhase);
-        float pulse = exp(-pow((vSide - pulsePos) * 7.5, 2.0));
+        // Delicate travelling action-potential pulse along ultra-thin link
+        float pulsePos = fract(uTime * (0.17 + vSpeed * 0.09 + uWarp * 0.42) * motion + vPhase);
+        float pulse = exp(-pow((vSide - pulsePos) * 10.0, 2.0));
 
-        vec3 baseCol = mix(uEmerald, uCyan, 0.65);
-        vec3 pulseCol = vEdgeType > 0.72 ? uMagenta : uCyan;
-        vec3 col = mix(baseCol, pulseCol, pulse * 0.92);
+        vec3 baseCol = mix(uPorcelain, uMint, 0.26);
+        // Only rare edges (> 0.91) carry #FF2E63 action-potential pulses
+        vec3 pulseCol = vEdgeType > 0.91 ? uPulseCrimson : uMint;
+        vec3 col = mix(baseCol, pulseCol, pulse * 0.88);
 
-        float baseAlpha = 0.085 + uWarp * 0.05;
-        float alpha = (baseAlpha + pulse * (0.34 + uWarp * 0.35)) * vFade;
+        float baseAlpha = 0.045 + uWarp * 0.032;
+        float alpha = (baseAlpha + pulse * (0.19 + uWarp * 0.22)) * vFade;
 
         gl_FragColor = vec4(col, alpha);
       }
@@ -255,8 +257,9 @@ function createStreakShaderMaterial() {
       uVelocity: { value: 0 },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uCyan: { value: new THREE.Color(0x00ffcc) },
-      uMagenta: { value: new THREE.Color(0xff0055) },
+      uPorcelain: { value: new THREE.Color(0xdce6f0) },
+      uMint: { value: new THREE.Color(0x00f0b5) },
+      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
     },
     vertexShader: /* glsl */ `
       attribute float aEnd;
@@ -275,22 +278,22 @@ function createStreakShaderMaterial() {
       void main() {
         vec3 pos = position;
         float motion = 1.0 - uReducedMotion;
-        float energy = clamp(uVelocity * 0.9 + uWarp * 2.4, 0.0, 3.5);
+        float energy = clamp(uVelocity * 0.85 + uWarp * 2.1, 0.0, 3.2);
 
         // GPU infinite Z wrap loop
         float span = 380.0;
-        float travel = uTime * (14.0 + aSpeed * 18.0) * (0.35 + energy * 1.4) * motion;
+        float travel = uTime * (12.0 + aSpeed * 16.0) * (0.3 + energy * 1.25) * motion;
         float zWrapped = mod(pos.z + travel + 260.0, span) - 260.0;
 
-        float streakLen = (1.8 + energy * 14.0) * (0.55 + aSpeed * 0.75);
+        float streakLen = (1.4 + energy * 11.5) * (0.5 + aSpeed * 0.7);
         pos.z = zWrapped - aEnd * streakLen;
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         float dist = max(-mvPosition.z, 1.0);
 
         float edgeFade = smoothstep(-260.0, -210.0, pos.z) * (1.0 - smoothstep(85.0, 120.0, pos.z));
-        float distFade = smoothstep(3.0, 18.0, dist);
-        vAlpha = edgeFade * distFade * (0.14 + energy * 0.24) * motion;
+        float distFade = smoothstep(3.0, 20.0, dist);
+        vAlpha = edgeFade * distFade * (0.06 + energy * 0.14) * motion;
         vEnd = aEnd;
         vSeed = aSeed;
 
@@ -298,8 +301,9 @@ function createStreakShaderMaterial() {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 uCyan;
-      uniform vec3 uMagenta;
+      uniform vec3 uPorcelain;
+      uniform vec3 uMint;
+      uniform vec3 uPulseCrimson;
       uniform float uWarp;
 
       varying float vEnd;
@@ -307,8 +311,8 @@ function createStreakShaderMaterial() {
       varying float vSeed;
 
       void main() {
-        vec3 col = vSeed > 0.84 ? uMagenta : uCyan;
-        col = mix(col, vec3(0.82, 1.0, 0.96), (1.0 - vEnd) * 0.45 * (0.4 + uWarp * 0.6));
+        vec3 col = vSeed > 0.94 ? uPulseCrimson : (vSeed > 0.62 ? uMint : uPorcelain);
+        col = mix(col, uPorcelain, (1.0 - vEnd) * 0.35 * (0.4 + uWarp * 0.5));
         float tail = 1.0 - vEnd;
         gl_FragColor = vec4(col, vAlpha * tail);
       }
@@ -316,7 +320,7 @@ function createStreakShaderMaterial() {
   });
 }
 
-function createEmeraldHazeMaterial() {
+function createObsidianDepthMaterial() {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -339,21 +343,22 @@ function createEmeraldHazeMaterial() {
 
       void main() {
         vec2 c = vUv - vec2(0.5);
-        float d = length(c * vec2(1.0, 1.25));
-        float pulse = 0.92 + sin(uTime * 0.45) * 0.08;
-        float glow = smoothstep(0.65, 0.0, d) * 0.14 * pulse;
-        vec3 emerald = vec3(0.03, 0.42, 0.30);
-        vec3 warpTint = vec3(0.08, 0.55, 0.48);
-        vec3 col = mix(emerald, warpTint, uWarp * 0.6);
-        gl_FragColor = vec4(col, glow + glow * uWarp * 0.9);
+        float d = length(c * vec2(1.0, 1.3));
+        float breath = 0.94 + sin(uTime * 0.32) * 0.06;
+        // Whisper-quiet atmospheric depth glow behind constellation (no loud neon wash)
+        float glow = smoothstep(0.62, 0.0, d) * 0.048 * breath;
+        vec3 base = vec3(0.0, 0.52, 0.42);
+        vec3 warpTint = vec3(0.05, 0.7, 0.56);
+        vec3 col = mix(base, warpTint, uWarp * 0.45);
+        gl_FragColor = vec4(col, glow + glow * uWarp * 0.65);
       }
     `,
   });
 }
 
 function buildConstellation(isMobile) {
-  const nodeCount = isMobile ? 260 : 620;
-  const maxEdges = isMobile ? 420 : 1250;
+  const nodeCount = isMobile ? 220 : 540;
+  const maxEdges = isMobile ? 360 : 1080;
   const maxLinkDist = isMobile ? 38 : 34;
 
   const positions = new Float32Array(nodeCount * 3);
@@ -363,9 +368,9 @@ function buildConstellation(isMobile) {
   const types = new Float32Array(nodeCount);
 
   for (let i = 0; i < nodeCount; i++) {
-    // Cluster softly around a neural corridor so edges form rich organic webs
+    // Organic cylindrical telemetry corridor
     const angle = Math.random() * Math.PI * 2;
-    const radius = 14 + Math.pow(Math.random(), 0.72) * (isMobile ? 88 : 118);
+    const radius = 16 + Math.pow(Math.random(), 0.74) * (isMobile ? 86 : 118);
     const x = Math.cos(angle) * radius * 1.25;
     const y = Math.sin(angle) * radius * 0.72;
     const z = (Math.random() - 0.5) * 320 - 80;
@@ -375,9 +380,9 @@ function buildConstellation(isMobile) {
     positions[i * 3 + 2] = z;
 
     const r = Math.random();
-    sizes[i] = r > 0.94 ? 5.8 + Math.random() * 2.8 : 2.1 + Math.random() * 2.6;
+    sizes[i] = r > 0.94 ? 3.8 + Math.random() * 1.9 : 1.5 + Math.random() * 1.8;
     phases[i] = Math.random();
-    speeds[i] = 0.55 + Math.random() * 0.9;
+    speeds[i] = 0.48 + Math.random() * 0.82;
     types[i] = Math.random();
   }
 
@@ -414,11 +419,11 @@ function buildConstellation(isMobile) {
 
       if (dSq < maxDistSq) {
         edgePositions.push(ax, ay, az, bx, by, bz);
-        // Share each endpoint's own phase/speed so lines stay locked to moving nodes
         edgePhases.push(phases[i], phases[j]);
         edgeSpeeds.push(speeds[i], speeds[j]);
         edgeSides.push(0.0, 1.0);
-        const typeVal = types[i] > 0.85 || types[j] > 0.85 ? 0.9 : Math.random() * 0.7;
+        // Rare #FF2E63 edge type when tied to an action-potential node
+        const typeVal = types[i] > 0.935 || types[j] > 0.935 ? 0.96 : Math.random() * 0.8;
         edgeTypes.push(typeVal, typeVal);
         connections++;
         edgeCount++;
@@ -448,8 +453,8 @@ function buildConstellation(isMobile) {
     new THREE.Float32BufferAttribute(edgeTypes, 1),
   );
 
-  // Hyperspace streak filaments for scroll velocity & warp burst
-  const streakCount = isMobile ? 90 : 220;
+  // Subtle hyperspace streak filaments for scroll velocity & warp burst
+  const streakCount = isMobile ? 70 : 170;
   const streakPositions = new Float32Array(streakCount * 6);
   const streakEnds = new Float32Array(streakCount * 2);
   const streakSpeeds = new Float32Array(streakCount * 2);
@@ -461,7 +466,7 @@ function buildConstellation(isMobile) {
     const x = Math.cos(angle) * rad * 1.25;
     const y = Math.sin(angle) * rad * 0.78;
     const z = (Math.random() - 0.5) * 360 - 60;
-    const spd = 0.5 + Math.random() * 1.1;
+    const spd = 0.45 + Math.random() * 1.05;
     const seed = Math.random();
 
     const base = i * 6;
@@ -500,7 +505,7 @@ function buildConstellation(isMobile) {
 }
 
 /**
- * Mounts the GPU-driven neural particle & synaptic constellation into #webgl-container.
+ * Mounts the GPU-driven Obsidian Lab telemetry constellation into #webgl-container.
  */
 export function initWebGL() {
   if (initialized) return cleanupFn;
@@ -526,7 +531,7 @@ export function initWebGL() {
 
   initialized = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setClearColor(0x010305, 1);
+  renderer.setClearColor(0x05070a, 1);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   container.innerHTML = "";
@@ -548,7 +553,7 @@ export function initWebGL() {
   const nodeMat = createNodeShaderMaterial(pixelRatio);
   const synapseMat = createSynapseShaderMaterial();
   const streakMat = createStreakShaderMaterial();
-  const hazeMat = createEmeraldHazeMaterial();
+  const hazeMat = createObsidianDepthMaterial();
 
   const nodePoints = new THREE.Points(nodeGeometry, nodeMat);
   const synapseLines = new THREE.LineSegments(synapseGeometry, synapseMat);
@@ -607,7 +612,7 @@ export function initWebGL() {
     }
 
     // Smooth mouse damping
-    currentMouse.lerp(targetMouse, Math.min(1, dt * 4.5));
+    currentMouse.lerp(targetMouse, Math.min(1, dt * 4.2));
 
     // Smooth scroll velocity decay
     currentScrollVelocity +=
@@ -636,7 +641,7 @@ export function initWebGL() {
     const effectiveVel = reducedMotion ? 0 : currentScrollVelocity;
 
     // Modulate camera FOV dynamically with scroll velocity & warp
-    const desiredFov = baseFov + effectiveVel * 9.5 + effectiveWarp * 19.0;
+    const desiredFov = baseFov + effectiveVel * 8.5 + effectiveWarp * 16.5;
     if (Math.abs(camera.fov - desiredFov) > 0.04) {
       camera.fov += (desiredFov - camera.fov) * Math.min(1, dt * 7.0);
       camera.updateProjectionMatrix();
@@ -645,11 +650,11 @@ export function initWebGL() {
     // Subtle GPU-cheap group rotation driven by time + mouse
     if (!reducedMotion) {
       constellationGroup.rotation.y =
-        Math.sin(elapsed * 0.09) * 0.08 + currentMouse.x * 0.06;
+        Math.sin(elapsed * 0.08) * 0.075 + currentMouse.x * 0.055;
       constellationGroup.rotation.x =
-        Math.cos(elapsed * 0.07) * 0.04 - currentMouse.y * 0.04;
+        Math.cos(elapsed * 0.065) * 0.038 - currentMouse.y * 0.038;
       constellationGroup.rotation.z =
-        Math.sin(elapsed * 0.05) * 0.025 + effectiveWarp * 0.06;
+        Math.sin(elapsed * 0.045) * 0.02 + effectiveWarp * 0.05;
     }
 
     // Push uniforms

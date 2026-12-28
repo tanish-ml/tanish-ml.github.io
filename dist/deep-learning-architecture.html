@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deep Learning Scrollytelling | Tanish Mittal</title>
+    <title>Feed-Forward Network | Tanish Mittal</title>
     <meta
       name="description"
       content="Interactive 3D visualization of a Multi-Layer Perceptron. Trace forward propagation in real-time through the matrix."
@@ -21,7 +21,7 @@
     />
     <meta
       property="og:title"
-      content="Deep Learning Scrollytelling | Tanish Mittal"
+      content="Feed-Forward Network | Tanish Mittal"
     />
     <meta
       property="og:description"
@@ -38,7 +38,7 @@
     />
     <meta
       property="twitter:title"
-      content="Deep Learning Scrollytelling | Tanish Mittal"
+      content="Feed-Forward Network | Tanish Mittal"
     />
     <meta
       property="twitter:description"
@@ -53,153 +53,151 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/deepLearning-A1Zf3-sK.js"></script>
+    <script type="module" crossorigin src="/assets/deepLearning-CVuxnBo2.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/adaptive-fps-b15lSVGD.js">
     <link rel="modulepreload" crossorigin href="/assets/ScrollTrigger-1GpQqcU2.js">
     <link rel="modulepreload" crossorigin href="/assets/UnrealBloomPass-CA2WzhUz.js">
-    <link rel="stylesheet" crossorigin href="/assets/deepLearning-BlaiPor4.css">
+    <link rel="stylesheet" crossorigin href="/assets/deepLearning-fCPd2itW.css">
   </head>
   <body>
-    <nav aria-label="Page navigation">
-      <a href="index.html">
-        <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-          />
-        </svg>
-        RETURN TO MAIN_FRAME
+    <nav class="site-header" aria-label="Page navigation">
+      <a href="index.html" class="nav-back">
+        <span aria-hidden="true">&larr;</span>
+        <span>Portfolio</span>
       </a>
+      <span class="nav-title">Feed-Forward Network</span>
+      <span class="nav-counter" id="step-counter" aria-live="polite">01 / 07</span>
     </nav>
 
     <aside class="step-rail" aria-label="Simulation progress">
       <div class="step-rail-track" aria-hidden="true">
         <div class="step-rail-fill" id="step-rail-fill"></div>
       </div>
-      <button type="button" class="step-rail-dot active" data-target="0" aria-label="Jump to Overview" aria-current="step" title="00 // Overview"><span>00</span></button>
-      <button type="button" class="step-rail-dot" data-target="1" aria-label="Jump to Input Layer" title="01 // Input Layer"><span>01</span></button>
-      <button type="button" class="step-rail-dot" data-target="2" aria-label="Jump to Weights and Biases" title="02 // Weights &amp; Biases"><span>02</span></button>
-      <button type="button" class="step-rail-dot" data-target="3" aria-label="Jump to Hidden Layers and ReLU" title="03 // Hidden Layers &amp; ReLU"><span>03</span></button>
-      <button type="button" class="step-rail-dot" data-target="4" aria-label="Jump to Forward Propagation" title="04 // Forward Propagation"><span>04</span></button>
-      <button type="button" class="step-rail-dot" data-target="5" aria-label="Jump to Output and Softmax" title="05 // Output &amp; Softmax"><span>05</span></button>
-      <button type="button" class="step-rail-dot" data-target="6" aria-label="Jump to Simulation Complete" title="06 // Complete"><span>06</span></button>
+      <button type="button" class="step-rail-dot active" data-target="0" aria-label="Jump to Overview" aria-current="step" title="01 // Overview"><span>01</span></button>
+      <button type="button" class="step-rail-dot" data-target="1" aria-label="Jump to Input Layer" title="02 // Input Layer"><span>02</span></button>
+      <button type="button" class="step-rail-dot" data-target="2" aria-label="Jump to Weights and Biases" title="03 // Weights &amp; Biases"><span>03</span></button>
+      <button type="button" class="step-rail-dot" data-target="3" aria-label="Jump to Hidden Layers and ReLU" title="04 // Hidden Layers &amp; ReLU"><span>04</span></button>
+      <button type="button" class="step-rail-dot" data-target="4" aria-label="Jump to Forward Propagation" title="05 // Forward Propagation"><span>05</span></button>
+      <button type="button" class="step-rail-dot" data-target="5" aria-label="Jump to Output and Softmax" title="06 // Output &amp; Softmax"><span>06</span></button>
+      <button type="button" class="step-rail-dot" data-target="6" aria-label="Jump to Simulation Complete" title="07 // Complete"><span>07</span></button>
     </aside>
 
     <div id="webgl-container" aria-hidden="true"></div>
 
     <main class="scroll-content" id="scroll-container">
       <!-- Step 0: Intro -->
-      <div class="step" data-step="0">
-        <div class="step-content">
-          <h1>FEED-FORWARD NETWORK</h1>
+      <section class="step" data-step="0">
+        <article class="step-content">
+          <span class="step-eyebrow">01 &middot; Architecture Overview</span>
+          <h1>Feed-Forward Network</h1>
           <p>
-            Welcome to the core of classical Deep Learning: The Feed-Forward
-            Network (FFN). <br /><br />Also known as a Multi-Layer Perceptron
-            (MLP), this architecture is the foundation of modern AI. Scroll down
-            to physically trace how data moves through the matrix.
+            The foundation of modern deep learning: the Multi-Layer Perceptron
+            (MLP). Scroll to trace how raw numerical features propagate layer by
+            layer into abstract representations and predictions.
           </p>
-        </div>
-      </div>
+        </article>
+      </section>
 
       <!-- Step 1: Input Layer -->
-      <div class="step" data-step="1">
-        <div class="step-content">
-          <h2>1 // THE INPUT LAYER</h2>
+      <section class="step" data-step="1">
+        <article class="step-content">
+          <span class="step-eyebrow">02 &middot; Input Layer</span>
+          <h2>The Input Tensor</h2>
           <p>
-            Data enters the network here. Imagine a 28x28 pixel image being
-            flattened into an array of 784 numbers. Each node represents one
-            feature (e.g., the brightness of a single pixel).
+            Data enters the network as a normalized vector. A 28&times;28 pixel
+            image is flattened into 784 scalar features, each bound to an input
+            neuron.
           </p>
-          <div class="code-block">
-            X = [0.1, 0.9, ..., 0.4]<br />Shape: (batch_size, input_dim)
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">X</span> = [<span class="tok-ok">0.1</span>, <span class="tok-ok">0.9</span>, ..., <span class="tok-ok">0.4</span>]
+<span class="tok-sym">shape</span>: (batch_size, input_dim)</code></pre>
+        </article>
+      </section>
 
-      <!-- Step 2: Weights & Synapses -->
-      <div class="step" data-step="2">
-        <div class="step-content">
-          <h2>2 // WEIGHTS &amp; BIASES</h2>
+      <!-- Step 2: Weights & Biases -->
+      <section class="step" data-step="2">
+        <article class="step-content">
+          <span class="step-eyebrow">03 &middot; Parameters</span>
+          <h2>Weights &amp; Biases</h2>
           <p>
-            Every node connects to the next layer. These connections are
-            'Weights'. During training (Backpropagation), the network adjusts
-            these weights to prioritize important signals and ignore noise.
+            Every node connects to the next layer through learned scalar
+            weights. During backpropagation, gradient descent tunes these
+            parameters to amplify signal and suppress noise.
           </p>
-          <div class="code-block">Z = (W * X) + B</div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">Z</span> = (<span class="tok-warn">W</span> &middot; <span class="tok-ok">X</span>) + <span class="tok-sym">B</span></code></pre>
+        </article>
+      </section>
 
       <!-- Step 3: Hidden Layers & Activation -->
-      <div class="step" data-step="3">
-        <div class="step-content">
-          <h2>3 // HIDDEN LAYERS &amp; ReLU</h2>
+      <section class="step" data-step="3">
+        <article class="step-content">
+          <span class="step-eyebrow">04 &middot; Non-Linearity</span>
+          <h2>Hidden Layers &amp; ReLU</h2>
           <p>
-            The nodes sum the weighted inputs. But to learn complex, real-world
-            patterns, we must introduce chaos. We pass the sum through a
-            non-linear Activation Function like ReLU, dropping negative values
-            to zero.
+            Weighted sums alone collapse into a single linear transform. Passing
+            pre-activations through ReLU zeroes negative values, enabling the
+            network to compose complex decision boundaries.
           </p>
-          <div class="code-block">A = max(0, Z)</div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-ok">A</span> = max(<span class="tok-warn">0</span>, <span class="tok-sym">Z</span>)</code></pre>
+        </article>
+      </section>
 
       <!-- Step 4: Forward Propagation -->
-      <div class="step" data-step="4">
-        <div class="step-content">
-          <h2>4 // FORWARD PROPAGATION</h2>
+      <section class="step" data-step="4">
+        <article class="step-content">
+          <span class="step-eyebrow">05 &middot; Inference</span>
+          <h2>Forward Propagation</h2>
           <p>
-            Data flows strictly forward. Layer by layer, raw pixels are
-            transformed into edges, edges into shapes, and shapes into
-            high-level abstract concepts. This cascade is inference in
-            real-time.
+            Signals flow strictly forward. Early layers detect local edges and
+            gradients; deeper layers compose those primitives into shapes,
+            textures, and semantic concepts in real time.
           </p>
-        </div>
-      </div>
+        </article>
+      </section>
 
       <!-- Step 5: Output Layer -->
-      <div class="step" data-step="5">
-        <div class="step-content">
-          <h2>5 // OUTPUT &amp; SOFTMAX</h2>
+      <section class="step" data-step="5">
+        <article class="step-content">
+          <span class="step-eyebrow">06 &middot; Classification</span>
+          <h2>Output &amp; Softmax</h2>
           <p>
-            The final layer condenses the abstraction down to your target
-            classes (e.g., "Cat" vs "Dog"). A Softmax function converts the raw
-            scores into a clean probability distribution summing to 100%.
+            The final layer projects high-level features down to target class
+            logits. Softmax normalizes those raw scores into a clean probability
+            distribution summing to 100%.
           </p>
-          <div class="code-block">Prediction = argmax(Softmax(Output))</div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-ok">prediction</span> = argmax(<span class="tok-sym">Softmax</span>(<span class="tok-warn">logits</span>))</code></pre>
+        </article>
+      </section>
 
       <!-- Outro -->
-      <div class="step" data-step="6">
-        <div class="step-content">
-          <h2>SIMULATION COMPLETE</h2>
+      <section class="step" data-step="6">
+        <article class="step-content">
+          <span class="step-eyebrow">07 &middot; Summary</span>
+          <h2>Edge Deployment</h2>
           <p>
-            You have successfully traversed a forward pass. In Edge AI, we
-            heavily quantize these weights to INT8 to run this entire massive
-            calculation on microchips in milliseconds.
+            You have completed a full forward pass. In production Edge AI, these
+            weights are quantized to INT8 so the entire matrix cascade runs on
+            low-power hardware in milliseconds.
           </p>
-          <br />
           <a href="index.html" class="return-link">
-            <span>RETURN TO PORTFOLIO</span>
-            <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
-            </svg>
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to Portfolio</span>
           </a>
-        </div>
-      </div>
+        </article>
+      </section>
     </main>
 
   </body>

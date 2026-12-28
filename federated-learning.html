@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Federated Edge AI Scrollytelling | Tanish Mittal</title>
+    <title>Federated Edge AI | Tanish Mittal</title>
     <meta
       name="description"
       content="Interactive 3D visualization of Federated Learning. See how AI models train on edge devices without transferring raw data."
@@ -21,7 +21,7 @@
     />
     <meta
       property="og:title"
-      content="Federated Edge AI Scrollytelling | Tanish Mittal"
+      content="Federated Edge AI | Tanish Mittal"
     />
     <meta
       property="og:description"
@@ -38,7 +38,7 @@
     />
     <meta
       property="twitter:title"
-      content="Federated Edge AI Scrollytelling | Tanish Mittal"
+      content="Federated Edge AI | Tanish Mittal"
     />
     <meta
       property="twitter:description"
@@ -53,32 +53,30 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
     <link rel="stylesheet" href="/src/styles/federated-learning.css" />
   </head>
   <body>
-    <nav aria-label="Page navigation">
-      <a href="index.html">
-        <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-          />
-        </svg>
-        RETURN TO MAIN_FRAME
+    <nav class="site-header" aria-label="Page navigation">
+      <a href="index.html" class="nav-back">
+        <span aria-hidden="true">&larr;</span>
+        <span>Portfolio</span>
       </a>
+      <span class="nav-title">Federated Edge AI</span>
+      <span class="nav-counter" id="step-counter" aria-live="polite">01 / 06</span>
     </nav>
 
     <aside class="step-rail" aria-label="Simulation progress">
@@ -97,102 +95,96 @@
 
     <main class="scroll-content" id="scroll-container">
       <!-- Step 0: The Centralized Cloud -->
-      <div class="step" data-step="0">
-        <div class="step-content">
-          <h1>1 // THE CLOUD PARADIGM</h1>
+      <section class="step" data-step="0">
+        <article class="step-content">
+          <span class="step-eyebrow">01 &middot; Centralized Baseline</span>
+          <h1>The Cloud Paradigm</h1>
           <p>
-            Welcome to the old way of doing AI. <br /><br />In a traditional
-            architecture, there is only one massive Central Server. All user
-            data is collected and transmitted directly to this cloud for
-            training and inference.
+            In a traditional ML architecture, a single central server aggregates
+            all user data. Every image, sensor reading, and event stream travels
+            to the cloud for training and inference.
           </p>
-          <div class="code-block" style="color: #66c2ff; border-color: #0044aa">
-            Central Server Online.<br />Awaiting user data...
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">status</span>: Central Server Online
+<span class="tok-muted">awaiting</span> raw user data...</code></pre>
+        </article>
+      </section>
 
       <!-- Step 1: Bottlenecks & Privacy -->
-      <div class="step right-align" data-step="1">
-        <div class="step-content">
-          <h2>2 // BOTTLENECKS &amp; PRIVACY</h2>
+      <section class="step" data-step="1">
+        <article class="step-content">
+          <span class="step-eyebrow">02 &middot; Failure Mode</span>
+          <h2>Bottlenecks &amp; Privacy</h2>
           <p>
-            As millions of users send raw data, the network chokes. Worse,
-            transmitting private images, audio, and sensor data across the
-            internet is a massive security risk. The central server becomes a
-            vulnerable target.
+            As millions of clients upload raw data, uplink bandwidth saturates.
+            Transmitting private media and telemetry over the public internet
+            creates a single high-value target for breaches.
           </p>
-          <div class="code-block" style="color: #ff6666; border-color: #551111">
-            WARNING: Bandwidth Overloaded<br />WARNING: Data Privacy Compromised
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-warn">WARN</span>: Bandwidth Saturated
+<span class="tok-warn">WARN</span>: Raw Data Privacy Exposed</code></pre>
+        </article>
+      </section>
 
       <!-- Step 2: Spawning IoT -->
-      <div class="step" data-step="2">
-        <div class="step-content">
-          <h2>3 // THE EDGE AI SOLUTION</h2>
+      <section class="step" data-step="2">
+        <article class="step-content">
+          <span class="step-eyebrow">03 &middot; Paradigm Shift</span>
+          <h2>The Edge AI Solution</h2>
           <p>
-            Instead of bringing the data to the model, we bring the model to the
-            data. <br /><br />We introduce thousands of IoT devices and
-            smartphones to the network. We deploy lightweight, quantized ML
-            models directly to these "Edge Nodes".
+            Instead of moving data to the model, we move the model to the data.
+            Lightweight quantized networks deploy directly across distributed
+            IoT sensors, gateways, and mobile devices.
           </p>
-          <div class="code-block">
-            Spawning 1.4M Edge Nodes...<br />Deploying INT8 Models...
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">nodes</span>: Spawning 1.4M Edge Devices
+<span class="tok-ok">deploy</span>: INT8 Quantized Weights</code></pre>
+        </article>
+      </section>
 
       <!-- Step 3: Local Training -->
-      <div class="step right-align" data-step="3">
-        <div class="step-content">
-          <h2>4 // LOCAL TRAINING</h2>
+      <section class="step" data-step="3">
+        <article class="step-content">
+          <span class="step-eyebrow">04 &middot; On-Device Compute</span>
+          <h2>Local Training</h2>
           <p>
-            The heavy data transfer stops completely. <br /><br />Each Edge Node
-            begins training the model locally using its own private data. The
-            raw data never leaves the device, ensuring total cryptographic
-            privacy.
+            Raw data transfer stops completely. Each edge node computes local
+            updates strictly on its own private dataset, preserving user privacy
+            at the hardware boundary.
           </p>
-          <div class="code-block">
-            Edge Node 0x7A Training...<br />Privacy: 100% Preserved.
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">node_0x7A</span>: Local Epoch Active
+<span class="tok-ok">privacy</span>: 100% On-Device</code></pre>
+        </article>
+      </section>
 
       <!-- Step 4: Secure Aggregation (FedAvg) -->
-      <div class="step" data-step="4">
-        <div class="step-content">
-          <h2>5 // SECURE AGGREGATION</h2>
+      <section class="step" data-step="4">
+        <article class="step-content">
+          <span class="step-eyebrow">05 &middot; FedAvg Protocol</span>
+          <h2>Secure Aggregation</h2>
           <p>
-            Instead of sending private data, the Edge Nodes securely transmit
-            only the mathematical "weight updates" (gradients) back to the
-            server. The server aggregates these into a smarter Master Model.
+            Nodes transmit only compact mathematical weight deltas back to the
+            coordinator. The server averages those gradients into a stronger
+            global model without ever inspecting raw inputs.
           </p>
-          <div class="code-block">
-            ΔW = local_gradients<br />Aggregating via FedAvg...
-          </div>
-        </div>
-      </div>
+          <pre class="code-block"><code><span class="tok-sym">&Delta;W</span> = local_gradients
+<span class="tok-ok">reduce</span>: FedAvg(W_global, &Delta;W)</code></pre>
+        </article>
+      </section>
 
       <!-- Outro -->
-      <div class="step right-align" data-step="5">
-        <div class="step-content">
-          <h2>FEDERATED EDGE AI</h2>
+      <section class="step" data-step="5">
+        <article class="step-content">
+          <span class="step-eyebrow">06 &middot; Summary</span>
+          <h2>Federated Edge AI</h2>
           <p>
-            The server pushes the updated Master Model back to the edge.
-            <br /><br />This is Federated Learning: Decentralized compute, zero
-            latency inference, and distributed global intelligence.
+            The updated master model broadcasts back to the fleet. Decentralized
+            compute, low-latency inference, and privacy-preserving global
+            intelligence operating in continuous harmony.
           </p>
-          <br />
           <a href="index.html" class="return-link">
-            <span>RETURN TO PORTFOLIO</span>
-            <svg class="cta-arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
-            </svg>
+            <span aria-hidden="true">&larr;</span>
+            <span>Back to Portfolio</span>
           </a>
-        </div>
-      </div>
+        </article>
+      </section>
     </main>
 
     <script type="module" src="/src/js/federated-learning.js"></script>
