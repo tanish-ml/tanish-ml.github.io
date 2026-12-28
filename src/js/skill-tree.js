@@ -396,15 +396,8 @@ selectedNodeId = root.id;
 update(root, 0);
 // Wait one frame after initial label pill measurement so getBBox() is exact
 requestAnimationFrame(() => {
-  updateLabelPill(g.selectAll("g.node"));
   fitTreeToView(0);
 });
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => {
-    updateLabelPill(g.selectAll("g.node"));
-    fitTreeToView(0);
-  });
-}
 updateTerminal(root);
 
 // Wire Zoom HUD Controls
@@ -432,9 +425,8 @@ if (zoomResetBtn) {
 }
 
 function updateLabelPill(nodeGroup) {
-  const padX = 12;
-  const padY = 5;
-  const safetyW = 6;
+  const padX = 8;
+  const padY = 4;
   nodeGroup.each(function () {
     const group = d3.select(this);
     const textEl = group.select("text").node();
@@ -444,8 +436,8 @@ function updateLabelPill(nodeGroup) {
       .select("rect.label-bg")
       .attr("x", bbox.x - padX)
       .attr("y", bbox.y - padY)
-      .attr("width", Math.ceil(Math.max(bbox.width + padX * 2 + safetyW, 0)))
-      .attr("height", Math.ceil(Math.max(bbox.height + padY * 2, 0)))
+      .attr("width", Math.max(bbox.width + padX * 2, 0))
+      .attr("height", Math.max(bbox.height + padY * 2, 0))
       .attr("rx", 2)
       .attr("ry", 2);
   });
