@@ -140,6 +140,14 @@ function initNavScrollSpy() {
   };
 
   const update = () => {
+    const nearBottom =
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 48;
+    if (nearBottom) {
+      setActive(sections[sections.length - 1].id);
+      return;
+    }
+
     const probeY = window.scrollY + Math.min(220, window.innerHeight * 0.28);
     let current = sections[0].id;
     for (const s of sections) {
@@ -293,27 +301,60 @@ function initPageTransitions() {
 
 function initCursorReticle() {
   if (prefersReducedMotion || isTouchDevice) return;
+  const finePointer = window.matchMedia(
+    "(hover: hover) and (pointer: fine)",
+  ).matches;
+  if (!finePointer) return;
+
   const cursor = document.getElementById("cyber-cursor");
   if (!cursor) return;
 
-  cursor.style.display = "block";
   let targetX = -100;
   let targetY = -100;
   let curX = -100;
   let curY = -100;
+  let initialized = false;
+  let rafId = null;
+
+  const tick = () => {
+    curX += (targetX - curX) * 0.28;
+    curY += (targetY - curY) * 0.28;
+    cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+    if (Math.abs(targetX - curX) > 0.2 || Math.abs(targetY - curY) > 0.2) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
+    }
+  };
 
   window.addEventListener(
-    "mousemove",
+    "pointermove",
     (e) => {
+      if (e.pointerType === "touch") return;
       targetX = e.clientX;
       targetY = e.clientY;
+      if (!initialized) {
+        initialized = true;
+        curX = targetX;
+        curY = targetY;
+        cursor.style.display = "block";
+        cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+        cursor.classList.add("is-visible");
+      } else if (!cursor.classList.contains("is-visible")) {
+        cursor.classList.add("is-visible");
+      }
       const isHover = Boolean(
         e.target.closest(".interactive, a, button, [role='button']"),
       );
       cursor.classList.toggle("is-hover", isHover);
+      if (rafId === null) rafId = requestAnimationFrame(tick);
     },
     { passive: true },
   );
+
+  document.addEventListener("mouseleave", () => {
+    cursor.classList.remove("is-visible");
+  });
 
   window.addEventListener(
     "mousedown",
@@ -325,14 +366,6 @@ function initCursorReticle() {
     () => cursor.classList.remove("is-down"),
     { passive: true },
   );
-
-  const tick = () => {
-    curX += (targetX - curX) * 0.28;
-    curY += (targetY - curY) * 0.28;
-    cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
 }
 
 function initScrollTelemetry() {
@@ -360,191 +393,126 @@ function initScrollTelemetry() {
 }
 
 function initHTMLGSAP() {
-  if (prefersReducedMotion) return;
-
-  gsap.utils
-    .toArray("#explore .lab-bay, #contact .patch-bay")
-    .forEach((el) => {
-      gsap.from(el, {
-        scrollTrigger: {
-          trigger: el,
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-        y: 16,
-        opacity: 0,
-        duration: 0.35,
-        ease: "power2.out",
-      });
-    });
+  // Keep all below-the-fold sections immediately visible and reachable
+  // to the accessibility tree, keyboard focus, and anchor jumps.
+  document.querySelectorAll("#explore .lab-bay, #contact .patch-bay").forEach((el) => {
+    el.style.opacity = "1";
+    el.style.visibility = "visible";
+  });
 }
 
 function initDepthChamber() {
   const container = document.getElementById("projects");
-  const world = document.getElementById("depth-world");
-  const perspectiveEl = document.getElementById("projects-perspective");
   const currentCounter = document.getElementById("tunnel-current");
+  const filterButtons = Array.from(document.querySelectorAll(".filter-key"));
   const dots = Array.from(document.querySelectorAll(".tunnel-dot"));
   const slots = Array.from(document.querySelectorAll(".depth-slot")).map(
     (el) => ({
       el,
       index: Number(el.dataset.index || 0),
-      x: Number(el.dataset.x || 0),
-      y: Number(el.dataset.y || 0),
-      z: Number(el.dataset.z || 0),
+      category: el.dataset.category || "all",
     }),
   );
 
-  if (!container || !world || slots.length === 0) return;
+  if (!container || slots.length === 0) return;
 
-  const spacing = 950;
-  const maxZ = (slots.length - 1) * spacing; // 6650px for 8 slots
-  let lastScrollY = window.scrollY;
-  let currentVelocity = 0;
-  let currentPerspective = 1200;
-  let lastActiveIndex = -1;
-  let rafRunning = true;
+  let activeFilter = "all";
+  let activeIndex = 0;
 
-  const isMobile = () => window.innerWidth <= 768;
+  const matchesFilter = (category) =>
+    activeFilter === "all" || category === activeFilter;
+
+  const getVisibleIndices = () =>
+    slots.filter((s) => matchesFilter(s.category)).map((s) => s.index);
+
+  const setActiveProject = (idx, withSound = false) => {
+    const target = slots[idx];
+    if (!target) return;
+    activeIndex = idx;
+
+    if (currentCounter) {
+      currentCounter.textContent = String(idx + 1).padStart(3, "0");
+    }
+
+    dots.forEach((dot) => {
+      const dIdx = Number(dot.dataset.index || 0);
+      const isMatch = dIdx === idx;
+      dot.classList.toggle("active", isMatch);
+      dot.setAttribute("aria-pressed", String(isMatch));
+    });
+
+    slots.forEach((slot) => {
+      const isMatch = slot.index === idx;
+      slot.el.classList.toggle("is-active", isMatch);
+    });
+
+    if (withSound) {
+      playClick();
+      playWarp(0.28);
+    }
+  };
+
+  const applyFilter = (filter, withSound = false) => {
+    activeFilter = filter;
+
+    filterButtons.forEach((btn) => {
+      const isMatch = btn.dataset.filter === filter;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+
+    dots.forEach((dot) => {
+      const cat = dot.dataset.category || "all";
+      dot.classList.toggle("is-filtered-out", !matchesFilter(cat));
+    });
+
+    slots.forEach((slot) => {
+      slot.el.classList.toggle(
+        "is-filtered-out",
+        !matchesFilter(slot.category),
+      );
+    });
+
+    const visible = getVisibleIndices();
+    if (visible.length > 0 && !visible.includes(activeIndex)) {
+      setActiveProject(visible[0], false);
+    }
+
+    if (withSound) playClick();
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyFilter(btn.dataset.filter || "all", true);
+    });
+  });
 
   dots.forEach((dot) => {
     dot.addEventListener("click", () => {
-      if (isMobile()) return;
       const idx = Number(dot.dataset.index || 0);
-      const slot = slots[idx];
-      if (!slot) return;
-      const travel = container.offsetHeight - window.innerHeight;
-      if (travel <= 0) return;
-      const targetProgress = Math.min(1, Math.max(0, -slot.z / maxZ));
-      const containerTop =
-        container.getBoundingClientRect().top + window.scrollY;
-      const targetY = containerTop + targetProgress * travel;
-      playWarp(0.45);
-      window.scrollTo({
-        top: targetY,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+      setActiveProject(idx, true);
     });
   });
 
-  const applyMobileReset = () => {
-    world.style.transform = "";
-    if (perspectiveEl) perspectiveEl.style.perspective = "";
-    slots.forEach(({ el }) => {
-      el.style.opacity = "1";
-      el.style.pointerEvents = "auto";
-      el.removeAttribute("aria-hidden");
-      el.classList.remove("is-active");
-    });
-  };
-
-  const updateDepth = () => {
-    if (isMobile()) {
-      applyMobileReset();
-      setScrollVelocity(0);
-      if (rafRunning) requestAnimationFrame(updateDepth);
+  container.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
       return;
     }
-
-    const scrollY = window.scrollY;
-    const rawVelocity = scrollY - lastScrollY;
-    lastScrollY = scrollY;
-
-    currentVelocity += (rawVelocity - currentVelocity) * 0.2;
-    const speedMag = Math.min(1, Math.abs(currentVelocity) / 85);
-    setScrollVelocity(speedMag * Math.sign(currentVelocity || 1));
-
-    const targetPerspective = prefersReducedMotion
-      ? 1200
-      : 1200 - speedMag * 340;
-    currentPerspective += (targetPerspective - currentPerspective) * 0.16;
-    if (perspectiveEl) {
-      perspectiveEl.style.perspective = `${currentPerspective.toFixed(0)}px`;
-    }
-
-    const rect = container.getBoundingClientRect();
-    const travel = rect.height - window.innerHeight;
-    let progress = 0;
-    if (travel > 0) {
-      if (rect.top <= 0 && rect.bottom >= window.innerHeight) {
-        progress = Math.abs(rect.top) / travel;
-      } else if (rect.bottom < window.innerHeight) {
-        progress = 1;
-      }
-    }
-    const currentZ = progress * maxZ;
-    world.style.transform = `translate3d(0px, 0px, ${currentZ.toFixed(1)}px)`;
-
-    // Strict 1-Hero + 1-Ghost Depth Choreography
-    let closestIdx = 0;
-    let closestDist = Infinity;
-
-    for (const slot of slots) {
-      const dz = slot.z + currentZ;
-      const dist = Math.abs(dz);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = slot.index;
-      }
-
-      let opacity = 0;
-      let isActive = false;
-      let pointerEvents = "none";
-
-      if (dz > 280) {
-        opacity = 0;
-      } else if (dz > 180) {
-        opacity = Math.max(0, 1 - (dz - 180) / 100);
-      } else if (dz >= -480) {
-        opacity = 1;
-        isActive = true;
-        pointerEvents = "auto";
-      } else if (dz >= -1520) {
-        const ghostT = (-480 - dz) / 470;
-        if (dz >= -950) {
-          opacity = 1 - ghostT * 0.72;
-        } else {
-          const tailT = (-950 - dz) / 570;
-          opacity = Math.max(0, 0.28 * (1 - tailT));
-        }
-      } else {
-        opacity = 0;
-      }
-
-      slot.el.style.opacity = opacity.toFixed(3);
-      slot.el.style.pointerEvents = pointerEvents;
-      slot.el.setAttribute("aria-hidden", String(!isActive));
-      slot.el.classList.toggle("is-active", isActive);
-    }
-
-    if (closestIdx !== lastActiveIndex) {
-      lastActiveIndex = closestIdx;
-      if (currentCounter) {
-        currentCounter.textContent = String(closestIdx + 1).padStart(3, "0");
-      }
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("active", i === closestIdx);
-      });
-    }
-
-    if (rafRunning) requestAnimationFrame(updateDepth);
-  };
-
-  window.addEventListener("resize", () => {
-    if (isMobile()) applyMobileReset();
+    const visible = getVisibleIndices();
+    if (visible.length <= 1) return;
+    const pos = visible.indexOf(activeIndex);
+    const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+    const nextIdx = visible[(pos + delta + visible.length) % visible.length];
+    e.preventDefault();
+    setActiveProject(nextIdx, true);
+    const nextDot = dots.find((d) => Number(d.dataset.index) === nextIdx);
+    if (nextDot) nextDot.focus();
   });
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      rafRunning = false;
-    } else if (!rafRunning) {
-      rafRunning = true;
-      lastScrollY = window.scrollY;
-      requestAnimationFrame(updateDepth);
-    }
-  });
-
-  requestAnimationFrame(updateDepth);
+  // Ensure initial state is clean & non-scroll-jacked
+  setScrollVelocity(0);
+  applyFilter("all", false);
+  setActiveProject(0, false);
 }
 
 /**
@@ -606,7 +574,29 @@ function renderLivingASCII() {
 
     const ramp = " .:-=+*#%@";
     const maxIdx = ramp.length - 1;
-    const particles = [];
+    const lumGrid = new Float32Array(cols * rows);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const idx = (y * cols + x) * 4;
+        lumGrid[y * cols + x] =
+          (0.2126 * data[idx] +
+            0.7152 * data[idx + 1] +
+            0.0722 * data[idx + 2]) /
+          255;
+      }
+    }
+
+    const sampleLum = (x, y) => {
+      const cx = Math.max(0, Math.min(cols - 1, x));
+      const cy = Math.max(0, Math.min(rows - 1, y));
+      return lumGrid[cy * cols + cx];
+    };
+
+    const modeSets = {
+      ascii: [],
+      edge: [],
+      gradient: [],
+    };
 
     for (let y = 0; y < rows; y++) {
       const ny = y / rows;
@@ -617,7 +607,7 @@ function renderLivingASCII() {
         const g = data[idx + 1];
         const b = data[idx + 2];
 
-        const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const lum = lumGrid[y * cols + x];
         const distBg = Math.hypot(r - bgR, g - bgG, b - bgB) / 255;
         const warmth = (r - b) / 255;
 
@@ -628,14 +618,6 @@ function renderLivingASCII() {
           Math.pow((nx - 0.44) / 0.46, 2) + Math.pow((ny - 0.94) / 0.44, 2) <
             1.0;
 
-        const isDarkSubject = lum < 0.46 && (inHead < 1.35 || inShoulders);
-        const isWarmSkin = warmth > 0.08 && lum > 0.2 && inHead < 1.05;
-        const isHighContrastFeature = distBg > 0.22 && (inHead < 1.2 || inShoulders);
-
-        if (!isDarkSubject && !isWarmSkin && !isHighContrastFeature) {
-          continue;
-        }
-
         let edgeFade = 1;
         if (ny < 0.14) edgeFade *= ny / 0.14;
         if (nx < 0.04) edgeFade *= nx / 0.04;
@@ -643,39 +625,112 @@ function renderLivingASCII() {
         if (ny > 0.94) edgeFade *= (1 - ny) / 0.06;
         if (edgeFade < 0.18) continue;
 
-        const invertedTone = Math.min(
-          1,
-          Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
-        );
-        const char = ramp[Math.floor(invertedTone * maxIdx)];
-        if (char === " ") continue;
-
-        let color = "#8E929B";
-        if (isWarmSkin && lum > 0.48) {
-          color = "#F2F0EA";
-        } else if (distBg > 0.34 && lum > 0.56) {
-          color = "#FF9F1C";
-        } else if (lum < 0.22) {
-          color = "#5A5E68";
-        } else if (isWarmSkin) {
-          color = "#C5C7CE";
-        }
-
         const homeX = x * charW + charW * 0.5;
         const homeY = y * fontSize + fontSize * 0.5;
-        particles.push({
-          char,
-          color,
-          alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
-          homeX,
-          homeY,
-          x: homeX,
-          y: homeY,
-          vx: 0,
-          vy: 0,
-        });
+
+        // Sobel gradient (shared by EDGE_MAP and GRADIENT modes)
+        const gx =
+          -sampleLum(x - 1, y - 1) +
+          sampleLum(x + 1, y - 1) -
+          2 * sampleLum(x - 1, y) +
+          2 * sampleLum(x + 1, y) -
+          sampleLum(x - 1, y + 1) +
+          sampleLum(x + 1, y + 1);
+        const gy =
+          -sampleLum(x - 1, y - 1) -
+          2 * sampleLum(x, y - 1) -
+          sampleLum(x + 1, y - 1) +
+          sampleLum(x - 1, y + 1) +
+          2 * sampleLum(x, y + 1) +
+          sampleLum(x + 1, y + 1);
+        const mag = Math.hypot(gx, gy);
+
+        // Mode 1: ASCII_SPRING
+        const isDarkSubject = lum < 0.46 && (inHead < 1.35 || inShoulders);
+        const isWarmSkin = warmth > 0.08 && lum > 0.2 && inHead < 1.05;
+        const isHighContrastFeature = distBg > 0.22 && (inHead < 1.2 || inShoulders);
+        if (isDarkSubject || isWarmSkin || isHighContrastFeature) {
+          const invertedTone = Math.min(
+            1,
+            Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
+          );
+          const char = ramp[Math.floor(invertedTone * maxIdx)];
+          if (char !== " ") {
+            let color = "#8E929B";
+            if (isWarmSkin && lum > 0.48) {
+              color = "#F2F0EA";
+            } else if (distBg > 0.34 && lum > 0.56) {
+              color = "#FF9F1C";
+            } else if (lum < 0.22) {
+              color = "#5A5E68";
+            } else if (isWarmSkin) {
+              color = "#C5C7CE";
+            }
+            modeSets.ascii.push({
+              char,
+              color,
+              alpha: Math.min(0.96, edgeFade * (0.45 + invertedTone * 0.55)),
+              homeX,
+              homeY,
+              x: homeX,
+              y: homeY,
+              vx: 0,
+              vy: 0,
+            });
+          }
+        }
+
+        // Mode 2: EDGE_MAP (Sobel magnitude)
+        if (mag > 0.22) {
+          const edgeChar =
+            mag > 0.95 ? "█" : mag > 0.62 ? "#" : mag > 0.38 ? "+" : "·";
+          const edgeColor =
+            mag > 0.7 ? "#FF9F1C" : mag > 0.4 ? "#F2F0EA" : "#8E929B";
+          modeSets.edge.push({
+            char: edgeChar,
+            color: edgeColor,
+            alpha: Math.min(1, edgeFade * Math.min(1, mag * 0.95)),
+            homeX,
+            homeY,
+            x: homeX,
+            y: homeY,
+            vx: 0,
+            vy: 0,
+          });
+        }
+
+        // Mode 3: GRADIENT (Sobel orientation vector field)
+        if (mag > 0.16 && (inHead < 1.5 || inShoulders)) {
+          const deg = ((Math.atan2(gy, gx) * 180) / Math.PI + 180) % 180;
+          let gChar = "—";
+          let gColor = "#F2F0EA";
+          if (deg >= 22.5 && deg < 67.5) {
+            gChar = "/";
+            gColor = "#FF9F1C";
+          } else if (deg >= 67.5 && deg < 112.5) {
+            gChar = "|";
+            gColor = "#C5C7CE";
+          } else if (deg >= 112.5 && deg < 157.5) {
+            gChar = "\\";
+            gColor = "#FF3B30";
+          }
+          modeSets.gradient.push({
+            char: gChar,
+            color: gColor,
+            alpha: Math.min(0.95, edgeFade * (0.4 + Math.min(0.6, mag))),
+            homeX,
+            homeY,
+            x: homeX,
+            y: homeY,
+            vx: 0,
+            vy: 0,
+          });
+        }
       }
     }
+
+    let currentMode = "ascii";
+    let particles = modeSets.ascii;
 
     ctx.font = `500 ${fontSize.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textAlign = "center";
@@ -747,6 +802,39 @@ function renderLivingASCII() {
         rafId = null;
       }
     };
+
+    const modeLabels = {
+      ascii: "FMT // ASCII_SPRING",
+      edge: "FMT // EDGE_MAP",
+      gradient: "FMT // GRADIENT",
+    };
+    const fmtEl = document.getElementById("disp-fmt");
+    const modeButtons = Array.from(document.querySelectorAll(".disp-mode-key"));
+
+    const switchMode = (mode) => {
+      if (!modeSets[mode] || mode === currentMode) return;
+      currentMode = mode;
+      particles = modeSets[mode];
+      modeButtons.forEach((btn) => {
+        const isMatch = btn.dataset.dispMode === mode;
+        btn.classList.toggle("active", isMatch);
+        btn.setAttribute("aria-pressed", String(isMatch));
+      });
+      if (fmtEl) fmtEl.textContent = modeLabels[mode];
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x = p.homeX;
+        p.y = p.homeY;
+        p.vx = (Math.random() - 0.5) * (prefersReducedMotion ? 0 : 1.6);
+        p.vy = (Math.random() - 0.5) * (prefersReducedMotion ? 0 : 1.6);
+      }
+      playClick();
+      if (rafId === null) rafId = requestAnimationFrame(drawFrame);
+    };
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchMode(btn.dataset.dispMode));
+    });
 
     const ensureLoop = () => {
       if (rafId === null) {
