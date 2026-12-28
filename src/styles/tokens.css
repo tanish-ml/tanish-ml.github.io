@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Design Tokens — 60% Swiss Editorial / 30% Tactile Cassette Futurism /
+                   10% Signal-Accent Cyberpunk
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #0E0F11;
+  --bg-chassis: #141517;
+  --bg-panel: #1B1D21;
+  --bg-panel-hover: #22252B;
+  --bg-well: #090A0C;
+
+  /* Borders & Bevels */
+  --border-grid: #2A2A2E;
+  --border-panel: #2E3138;
+  --border-strong: #3E424B;
+  --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+  --key-shadow: 0 2px 0 #070809;
+
+  /* Ink (WCAG AA+) */
+  --ink-primary: #F2F0EA;
+  --ink-secondary: #C5C7CE;
+  --ink-muted: #8E929B;
+  --ink-on-signal: #0E0F11;
+
+  /* Signals */
+  --signal-amber: #FF9F1C;
+  --signal-vermilion: #FF3B30;
+  --signal-lime: #C8FF00;
+  --signal-amber-dim: rgba(255, 159, 28, 0.14);
+  --signal-vermilion-dim: rgba(255, 59, 48, 0.14);
+
+  /* Typography */
+  --font-display: "Space Grotesk", "Helvetica Neue", Inter, sans-serif;
+  --font-sans: "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Geometry & Mechanical Motion */
+  --radius-0: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --ease-mech: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 180ms;
+}
+
+/* ==========================================================================
+   Tactile Hardware Utility Classes
+   ========================================================================== */
+
+/* Matte mechanical switch keycap with top bevel + 2px bottom shadow */
+.hw-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--bg-panel);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--bevel-top), var(--key-shadow);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-mech),
+    border-color var(--dur-fast) var(--ease-mech),
+    color var(--dur-fast) var(--ease-mech),
+    transform 60ms var(--ease-mech),
+    box-shadow 60ms var(--ease-mech);
+}
+
+.hw-key:hover {
+  background: var(--bg-panel-hover);
+  border-color: var(--border-strong);
+}
+
+.hw-key:focus-visible {
+  outline: 1px solid var(--signal-amber);
+  outline-offset: 2px;
+}
+
+.hw-key:active {
+  transform: translateY(1px);
+  box-shadow: var(--bevel-top), 0 1px 0 #070809;
+}
+
+/* Tiny recessed hardware status LED pip */
+.led-pip {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.led-pip.is-amber {
+  background: var(--signal-amber);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px rgba(255, 159, 28, 0.24);
+}
+
+.led-pip.is-vermilion {
+  background: var(--signal-vermilion);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(255, 59, 48, 0.26);
+}
+
+.led-pip.is-lime {
+  background: var(--signal-lime);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px rgba(200, 255, 0, 0.22);
+}
+
+/* Subtle 2% matte film grain overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-key {
+    transition: none;
+  }
+}

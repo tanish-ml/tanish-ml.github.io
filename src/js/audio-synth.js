@@ -1,4 +1,5 @@
 // Zero-asset procedural Web Audio API synthesizer.
+// Tuned for crisp mechanical switch clicks + subtle analog relay chimes.
 // Muted by default until the user explicitly toggles SFX on.
 
 let ctx = null;
@@ -60,7 +61,7 @@ export function toggleSFX() {
 }
 
 /**
- * Plays an ultra-subtle airy glass tick on hover when SFX is enabled.
+ * Plays a crisp, ultra-short mechanical detent tick on hover when SFX is enabled.
  */
 export function playHover() {
   if (!sfxEnabled) return;
@@ -69,33 +70,32 @@ export function playHover() {
 
   try {
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
+
+    // Micro mechanical detent noise burst
+    const snap = audioCtx.createBufferSource();
+    snap.buffer = getNoiseBuffer(audioCtx);
+
     const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(3400, now);
+    filter.Q.setValueAtTime(3.2, now);
+
     const gain = audioCtx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(1920, now);
-    osc.frequency.exponentialRampToValueAtTime(2480, now + 0.02);
-
-    filter.type = "highpass";
-    filter.frequency.setValueAtTime(1200, now);
-
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.011, now + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    gain.gain.linearRampToValueAtTime(0.018, now + 0.0012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
 
-    osc.connect(filter);
+    snap.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.038);
+    snap.start(now, Math.random() * 0.4, 0.018);
   } catch {
     // Fail silently if audio scheduling is unavailable
   }
 }
 
 /**
- * Plays a refined soft tactile glass click with a subtle airy chime.
+ * Plays a crisp mechanical switch click paired with a subtle analog relay chime.
  */
 export function playClick() {
   if (!sfxEnabled) return;
@@ -105,53 +105,72 @@ export function playClick() {
   try {
     const now = audioCtx.currentTime;
 
-    // Soft tactile glass transient
+    // 1. Crisp tactile switch snap (filtered noise impulse)
+    const snap = audioCtx.createBufferSource();
+    snap.buffer = getNoiseBuffer(audioCtx);
+
+    const snapFilter = audioCtx.createBiquadFilter();
+    snapFilter.type = "bandpass";
+    snapFilter.frequency.setValueAtTime(2600, now);
+    snapFilter.Q.setValueAtTime(2.0, now);
+
+    const snapGain = audioCtx.createGain();
+    snapGain.gain.setValueAtTime(0.0001, now);
+    snapGain.gain.linearRampToValueAtTime(0.045, now + 0.001);
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+
+    snap.connect(snapFilter);
+    snapFilter.connect(snapGain);
+    snapGain.connect(audioCtx.destination);
+
+    // 2. Damped mechanical keycap thock
     const body = audioCtx.createOscillator();
     const bodyFilter = audioCtx.createBiquadFilter();
     const bodyGain = audioCtx.createGain();
 
     body.type = "triangle";
-    body.frequency.setValueAtTime(520, now);
-    body.frequency.exponentialRampToValueAtTime(340, now + 0.036);
+    body.frequency.setValueAtTime(320, now);
+    body.frequency.exponentialRampToValueAtTime(145, now + 0.026);
 
     bodyFilter.type = "lowpass";
-    bodyFilter.frequency.setValueAtTime(1600, now);
-    bodyFilter.frequency.exponentialRampToValueAtTime(620, now + 0.04);
+    bodyFilter.frequency.setValueAtTime(980, now);
+    bodyFilter.frequency.exponentialRampToValueAtTime(360, now + 0.032);
 
     bodyGain.gain.setValueAtTime(0.0001, now);
-    bodyGain.gain.linearRampToValueAtTime(0.032, now + 0.0035);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+    bodyGain.gain.linearRampToValueAtTime(0.036, now + 0.0018);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
 
     body.connect(bodyFilter);
     bodyFilter.connect(bodyGain);
     bodyGain.connect(audioCtx.destination);
 
-    // Subtle airy crystalline chime (soft fifth harmonic)
+    // 3. Subtle analog relay chime (warm damped sine ping)
     const chime = audioCtx.createOscillator();
     const chimeGain = audioCtx.createGain();
 
     chime.type = "sine";
-    chime.frequency.setValueAtTime(1180, now);
-    chime.frequency.exponentialRampToValueAtTime(1320, now + 0.09);
+    chime.frequency.setValueAtTime(960, now + 0.003);
+    chime.frequency.exponentialRampToValueAtTime(940, now + 0.085);
 
-    chimeGain.gain.setValueAtTime(0.0001, now);
-    chimeGain.gain.linearRampToValueAtTime(0.014, now + 0.008);
-    chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.145);
+    chimeGain.gain.setValueAtTime(0.0001, now + 0.003);
+    chimeGain.gain.linearRampToValueAtTime(0.009, now + 0.007);
+    chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
 
     chime.connect(chimeGain);
     chimeGain.connect(audioCtx.destination);
 
+    snap.start(now, 0.05, 0.022);
     body.start(now);
-    chime.start(now);
-    body.stop(now + 0.055);
-    chime.stop(now + 0.155);
+    chime.start(now + 0.003);
+    body.stop(now + 0.042);
+    chime.stop(now + 0.105);
   } catch {
     // Fail silently if audio scheduling is unavailable
   }
 }
 
 /**
- * Plays a restrained, velvety air sweep during warp transitions.
+ * Plays a restrained analog relay & tape-transport sweep during warp transitions.
  * @param {number} [intensity=1]
  */
 export function playWarp(intensity = 1) {
@@ -162,39 +181,53 @@ export function playWarp(intensity = 1) {
   try {
     const clamped = Math.max(0.2, Math.min(2, Number(intensity) || 1));
     const now = audioCtx.currentTime;
-    const duration = 0.58 + clamped * 0.16;
+    const duration = 0.52 + clamped * 0.14;
 
+    // Analog relay engagement click
+    const relay = audioCtx.createOscillator();
+    const relayGain = audioCtx.createGain();
+    relay.type = "square";
+    relay.frequency.setValueAtTime(180, now);
+    relay.frequency.exponentialRampToValueAtTime(95, now + 0.022);
+    relayGain.gain.setValueAtTime(0.0001, now);
+    relayGain.gain.linearRampToValueAtTime(0.012, now + 0.002);
+    relayGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+    relay.connect(relayGain);
+    relayGain.connect(audioCtx.destination);
+
+    // Filtered analog tape air sweep
     const src = audioCtx.createBufferSource();
     src.buffer = getNoiseBuffer(audioCtx);
 
     const filter = audioCtx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.Q.setValueAtTime(2.6, now);
-    filter.frequency.setValueAtTime(240, now);
+    filter.Q.setValueAtTime(2.4, now);
+    filter.frequency.setValueAtTime(210, now);
     filter.frequency.exponentialRampToValueAtTime(
-      1150 * clamped,
-      now + duration * 0.36,
+      980 * clamped,
+      now + duration * 0.34,
     );
-    filter.frequency.exponentialRampToValueAtTime(200, now + duration);
+    filter.frequency.exponentialRampToValueAtTime(180, now + duration);
 
     const gain = audioCtx.createGain();
-    const peak = Math.min(0.042, 0.02 * clamped);
+    const peak = Math.min(0.04, 0.019 * clamped);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + duration * 0.24);
+    gain.gain.linearRampToValueAtTime(peak, now + duration * 0.2);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
+    // Warm low motor hum
     const subOsc = audioCtx.createOscillator();
     const subGain = audioCtx.createGain();
     subOsc.type = "sine";
-    subOsc.frequency.setValueAtTime(110, now);
+    subOsc.frequency.setValueAtTime(92, now);
     subOsc.frequency.exponentialRampToValueAtTime(
-      195 + clamped * 32,
-      now + duration * 0.38,
+      165 + clamped * 26,
+      now + duration * 0.36,
     );
-    subOsc.frequency.exponentialRampToValueAtTime(72, now + duration);
+    subOsc.frequency.exponentialRampToValueAtTime(64, now + duration);
 
     subGain.gain.setValueAtTime(0.0001, now);
-    subGain.gain.linearRampToValueAtTime(peak * 0.45, now + duration * 0.22);
+    subGain.gain.linearRampToValueAtTime(peak * 0.42, now + duration * 0.2);
     subGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     src.connect(filter);
@@ -204,6 +237,8 @@ export function playWarp(intensity = 1) {
     subOsc.connect(subGain);
     subGain.connect(audioCtx.destination);
 
+    relay.start(now);
+    relay.stop(now + 0.03);
     src.start(now);
     src.stop(now + duration + 0.02);
     subOsc.start(now);

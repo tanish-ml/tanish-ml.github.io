@@ -616,8 +616,26 @@ function buildOverlay() {
   dialogEl.setAttribute("aria-modal", "true");
   dialogEl.setAttribute("aria-label", "Command Palette");
 
-  // Search header
+  // Hardware Command Deck Header & Search Well
+  const headerBar = createEl("div", "cp-header");
+  const headerLeft = createEl("div", "cp-header-id");
+  const ledPip = createEl("span", "led-pip is-amber cp-led");
+  ledPip.setAttribute("aria-hidden", "true");
+  const deckLabel = createEl("span", "cp-deck-label", "CMD DECK // SYS.01");
+  headerLeft.append(ledPip, deckLabel);
+
+  const escBtn = createEl("button", "hw-key cp-esc-btn", "ESC");
+  escBtn.type = "button";
+  escBtn.setAttribute("aria-label", "Close command palette");
+  escBtn.addEventListener("mouseenter", () => playHover());
+  escBtn.addEventListener("click", () => {
+    playClick();
+    closeTerminalCLI();
+  });
+  headerBar.append(headerLeft, escBtn);
+
   const searchWrap = createEl("div", "cp-search-wrap");
+  const searchWell = createEl("div", "cp-search-well");
   const searchIcon = createEl("span", "cp-search-icon");
   searchIcon.innerHTML = ICONS.search;
 
@@ -632,16 +650,8 @@ function buildOverlay() {
   inputEl.setAttribute("aria-controls", "cp-listbox");
   inputEl.setAttribute("aria-autocomplete", "list");
 
-  const escBtn = createEl("button", "cp-esc-btn", "ESC");
-  escBtn.type = "button";
-  escBtn.setAttribute("aria-label", "Close command palette");
-  escBtn.addEventListener("mouseenter", () => playHover());
-  escBtn.addEventListener("click", () => {
-    playClick();
-    closeTerminalCLI();
-  });
-
-  searchWrap.append(searchIcon, inputEl, escBtn);
+  searchWell.append(searchIcon, inputEl);
+  searchWrap.append(searchWell);
 
   // Results listbox
   listEl = createEl("div", "cp-list");
@@ -695,7 +705,7 @@ function buildOverlay() {
     }
   });
 
-  dialogEl.append(searchWrap, listEl, footer);
+  dialogEl.append(headerBar, searchWrap, listEl, footer);
   overlayEl.appendChild(dialogEl);
 
   // Backdrop click closes dialog
@@ -710,7 +720,7 @@ function buildOverlay() {
 }
 
 /**
- * Initializes the Obsidian Lab Cmd+K / Ctrl+K Command Palette.
+ * Initializes the Hardware Command Deck Cmd+K / Ctrl+K Palette.
  * @param {{ onWarp?: () => void, onToggleSFX?: () => boolean }} [options]
  */
 export function initTerminalCLI({ onWarp, onToggleSFX } = {}) {

@@ -45,9 +45,10 @@ function createNodeShaderMaterial(pixelRatio) {
       uMouse: { value: new THREE.Vector2(0, 0) },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uPorcelain: { value: new THREE.Color(0xeef2f6) },
-      uMint: { value: new THREE.Color(0x00f0b5) },
-      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
+      uBone: { value: new THREE.Color(0xf2f0ea) },
+      uGraphite: { value: new THREE.Color(0x4b4f58) },
+      uAmber: { value: new THREE.Color(0xff9f1c) },
+      uVermilion: { value: new THREE.Color(0xff3b30) },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -111,9 +112,10 @@ function createNodeShaderMaterial(pixelRatio) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 uPorcelain;
-      uniform vec3 uMint;
-      uniform vec3 uPulseCrimson;
+      uniform vec3 uBone;
+      uniform vec3 uGraphite;
+      uniform vec3 uAmber;
+      uniform vec3 uVermilion;
       uniform float uWarp;
 
       varying float vAlpha;
@@ -126,23 +128,25 @@ function createNodeShaderMaterial(pixelRatio) {
         float d = length(uv);
         if (d > 0.5) discard;
 
-        // Crisp pinpoint core with minimal restrained halo (no loud neon bloom)
-        float core = smoothstep(0.16, 0.0, d);
-        float halo = smoothstep(0.46, 0.06, d) * 0.26;
+        // Crisp geometric pinpoint core with minimal matte halo
+        float core = smoothstep(0.18, 0.02, d);
+        float halo = smoothstep(0.42, 0.1, d) * 0.16;
         float glow = core + halo;
 
-        // Majority porcelain white; secondary surgical mint-teal #00F0B5
-        vec3 baseCol = mix(uPorcelain, uMint, smoothstep(0.52, 0.88, vType) * 0.88);
-        // Subtle distance coolness
-        baseCol = mix(baseCol, uPorcelain * 0.72, smoothstep(0.45, 1.0, vDepth) * 0.45);
+        // Majority graphite & warm bone-white; subtle phosphor-amber highlights
+        vec3 baseCol = mix(uGraphite, uBone, smoothstep(0.32, 0.72, vType));
+        // Subtle distance recession into matte graphite
+        baseCol = mix(baseCol, uGraphite * 0.85, smoothstep(0.45, 1.0, vDepth) * 0.55);
 
-        // Rare #FF2E63 action-potential pulse only on top-tier nodes or during spike
-        float isActionNode = step(0.935, vType);
-        vec3 pulseCol = mix(uMint, uPulseCrimson, isActionNode);
-        vec3 col = mix(baseCol, pulseCol, vPulse * (0.45 + isActionNode * 0.5) + uWarp * 0.08 * isActionNode);
+        // Crisp #FF9F1C amber active highlights; rare #FF3B30 vermilion pulses
+        float isAmberNode = smoothstep(0.84, 0.88, vType);
+        float isVermilionNode = step(0.955, vType);
+        vec3 activeCol = mix(uAmber, uVermilion, isVermilionNode);
+        float pulseWeight = vPulse * (0.55 + isAmberNode * 0.35 + isVermilionNode * 0.1) + uWarp * 0.16 * isAmberNode;
+        vec3 col = mix(baseCol, activeCol, clamp(pulseWeight, 0.0, 1.0));
 
-        // Subtle crisp center highlight
-        col += vec3(0.96, 0.98, 1.0) * core * 0.22;
+        // Clean warm bone center pip
+        col += uBone * core * 0.14;
 
         gl_FragColor = vec4(col, glow * vAlpha);
       }
@@ -160,9 +164,10 @@ function createSynapseShaderMaterial() {
       uMouse: { value: new THREE.Vector2(0, 0) },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uPorcelain: { value: new THREE.Color(0xc8d2de) },
-      uMint: { value: new THREE.Color(0x00f0b5) },
-      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
+      uBone: { value: new THREE.Color(0xf2f0ea) },
+      uGraphite: { value: new THREE.Color(0x4b4f58) },
+      uAmber: { value: new THREE.Color(0xff9f1c) },
+      uVermilion: { value: new THREE.Color(0xff3b30) },
     },
     vertexShader: /* glsl */ `
       attribute float aPhase;
@@ -216,9 +221,10 @@ function createSynapseShaderMaterial() {
       uniform float uTime;
       uniform float uWarp;
       uniform float uReducedMotion;
-      uniform vec3 uPorcelain;
-      uniform vec3 uMint;
-      uniform vec3 uPulseCrimson;
+      uniform vec3 uBone;
+      uniform vec3 uGraphite;
+      uniform vec3 uAmber;
+      uniform vec3 uVermilion;
 
       varying float vSide;
       varying float vPhase;
@@ -229,17 +235,17 @@ function createSynapseShaderMaterial() {
       void main() {
         float motion = 1.0 - uReducedMotion;
 
-        // Delicate travelling action-potential pulse along ultra-thin link
+        // Restrained travelling signal pulse along graphite telemetry link
         float pulsePos = fract(uTime * (0.17 + vSpeed * 0.09 + uWarp * 0.42) * motion + vPhase);
-        float pulse = exp(-pow((vSide - pulsePos) * 10.0, 2.0));
+        float pulse = exp(-pow((vSide - pulsePos) * 11.0, 2.0));
 
-        vec3 baseCol = mix(uPorcelain, uMint, 0.26);
-        // Only rare edges (> 0.91) carry #FF2E63 action-potential pulses
-        vec3 pulseCol = vEdgeType > 0.91 ? uPulseCrimson : uMint;
-        vec3 col = mix(baseCol, pulseCol, pulse * 0.88);
+        vec3 baseCol = mix(uGraphite, uBone, 0.28);
+        // Only rare edges (> 0.935) carry #FF3B30 vermilion pulses; otherwise #FF9F1C amber
+        vec3 pulseCol = vEdgeType > 0.935 ? uVermilion : uAmber;
+        vec3 col = mix(baseCol, pulseCol, pulse * 0.82);
 
-        float baseAlpha = 0.045 + uWarp * 0.032;
-        float alpha = (baseAlpha + pulse * (0.19 + uWarp * 0.22)) * vFade;
+        float baseAlpha = 0.05 + uWarp * 0.03;
+        float alpha = (baseAlpha + pulse * (0.18 + uWarp * 0.2)) * vFade;
 
         gl_FragColor = vec4(col, alpha);
       }
@@ -257,9 +263,10 @@ function createStreakShaderMaterial() {
       uVelocity: { value: 0 },
       uWarp: { value: 0 },
       uReducedMotion: { value: 0 },
-      uPorcelain: { value: new THREE.Color(0xdce6f0) },
-      uMint: { value: new THREE.Color(0x00f0b5) },
-      uPulseCrimson: { value: new THREE.Color(0xff2e63) },
+      uBone: { value: new THREE.Color(0xf2f0ea) },
+      uGraphite: { value: new THREE.Color(0x4b4f58) },
+      uAmber: { value: new THREE.Color(0xff9f1c) },
+      uVermilion: { value: new THREE.Color(0xff3b30) },
     },
     vertexShader: /* glsl */ `
       attribute float aEnd;
@@ -301,9 +308,10 @@ function createStreakShaderMaterial() {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 uPorcelain;
-      uniform vec3 uMint;
-      uniform vec3 uPulseCrimson;
+      uniform vec3 uBone;
+      uniform vec3 uGraphite;
+      uniform vec3 uAmber;
+      uniform vec3 uVermilion;
       uniform float uWarp;
 
       varying float vEnd;
@@ -311,8 +319,8 @@ function createStreakShaderMaterial() {
       varying float vSeed;
 
       void main() {
-        vec3 col = vSeed > 0.94 ? uPulseCrimson : (vSeed > 0.62 ? uMint : uPorcelain);
-        col = mix(col, uPorcelain, (1.0 - vEnd) * 0.35 * (0.4 + uWarp * 0.5));
+        vec3 col = vSeed > 0.95 ? uVermilion : (vSeed > 0.78 ? uAmber : mix(uGraphite, uBone, 0.55));
+        col = mix(col, uBone, (1.0 - vEnd) * 0.28 * (0.4 + uWarp * 0.4));
         float tail = 1.0 - vEnd;
         gl_FragColor = vec4(col, vAlpha * tail);
       }
@@ -345,12 +353,12 @@ function createObsidianDepthMaterial() {
         vec2 c = vUv - vec2(0.5);
         float d = length(c * vec2(1.0, 1.3));
         float breath = 0.94 + sin(uTime * 0.32) * 0.06;
-        // Whisper-quiet atmospheric depth glow behind constellation (no loud neon wash)
-        float glow = smoothstep(0.62, 0.0, d) * 0.048 * breath;
-        vec3 base = vec3(0.0, 0.52, 0.42);
-        vec3 warpTint = vec3(0.05, 0.7, 0.56);
-        vec3 col = mix(base, warpTint, uWarp * 0.45);
-        gl_FragColor = vec4(col, glow + glow * uWarp * 0.65);
+        // Whisper-quiet matte graphite depth vignette behind telemetry field
+        float glow = smoothstep(0.62, 0.0, d) * 0.036 * breath;
+        vec3 base = vec3(0.16, 0.17, 0.19);
+        vec3 warpTint = vec3(0.55, 0.34, 0.08);
+        vec3 col = mix(base, warpTint, uWarp * 0.35);
+        gl_FragColor = vec4(col, glow + glow * uWarp * 0.45);
       }
     `,
   });
@@ -422,8 +430,8 @@ function buildConstellation(isMobile) {
         edgePhases.push(phases[i], phases[j]);
         edgeSpeeds.push(speeds[i], speeds[j]);
         edgeSides.push(0.0, 1.0);
-        // Rare #FF2E63 edge type when tied to an action-potential node
-        const typeVal = types[i] > 0.935 || types[j] > 0.935 ? 0.96 : Math.random() * 0.8;
+        // Rare #FF3B30 vermilion edge when tied to a top-tier signal node
+        const typeVal = types[i] > 0.955 || types[j] > 0.955 ? 0.97 : Math.random() * 0.8;
         edgeTypes.push(typeVal, typeVal);
         connections++;
         edgeCount++;
@@ -531,7 +539,7 @@ export function initWebGL() {
 
   initialized = true;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setClearColor(0x05070a, 1);
+  renderer.setClearColor(0x0e0f11, 1);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   container.innerHTML = "";

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Interactive Skill Tree | Tanish Mittal</title>
+    <title>LAB-01 // Skill Tree | Tanish Mittal</title>
     <meta
       name="description"
       content="Explore Tanish Mittal's skills in Machine Learning, Deep Learning, and Data Engineering through an interactive 2D node network."
@@ -18,7 +18,7 @@
     />
     <meta
       property="og:title"
-      content="Interactive Skill Tree | Tanish Mittal"
+      content="LAB-01 // Skill Tree | Tanish Mittal"
     />
     <meta
       property="og:description"
@@ -35,7 +35,7 @@
     />
     <meta
       property="twitter:title"
-      content="Interactive Skill Tree | Tanish Mittal"
+      content="LAB-01 // Skill Tree | Tanish Mittal"
     />
     <meta
       property="twitter:description"
@@ -50,47 +50,49 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet"
       />
     </noscript>
-    <script type="module" crossorigin src="/assets/skillTree-dyUtHAYb.js"></script>
+    <script type="module" crossorigin src="/assets/skillTree-C2c7vVHh.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/adaptive-fps-b15lSVGD.js">
-    <link rel="stylesheet" crossorigin href="/assets/skillTree-DC2aQ-BV.css">
+    <link rel="stylesheet" crossorigin href="/assets/skillTree-BHaN1b_k.css">
   </head>
   <body>
     <main>
       <!-- Ambient Starfield Canvas -->
       <canvas id="particle-canvas" aria-hidden="true"></canvas>
 
+      <!-- Subtle Matte Grid Backdrop -->
+      <div class="stage-grid" aria-hidden="true"></div>
+
       <!-- 2D SVG Canvas Container -->
       <div id="tree-container"></div>
 
       <div class="ui-overlay">
-        <header class="ui-header">
-          <a href="index.html" class="back-btn">
-            <span aria-hidden="true">&larr;</span>
-            <span>Portfolio</span>
-          </a>
-          <div class="header-center">
-            <h1>Skill Tree</h1>
-            <p class="subtitle">
-              Click nodes to expand &middot; Drag to pan &middot; Scroll to zoom
-            </p>
+        <header class="ui-header" aria-label="Module instrument bar">
+          <div class="bar-cell bar-cell-left">
+            <a href="index.html" class="hw-key back-btn">
+              <span aria-hidden="true">&larr;</span>
+              <span>00 INDEX</span>
+            </a>
           </div>
-          <div class="header-meta" aria-hidden="true">
-            <span class="meta-dot"></span>
-            <span>Interactive Graph</span>
+          <div class="bar-cell bar-cell-center">
+            <h1>LAB-01 // SKILL_TREE</h1>
+          </div>
+          <div class="bar-cell bar-cell-right" aria-live="polite">
+            <span class="led-pip led-lime" aria-hidden="true"></span>
+            <span class="header-readout">INTERACTIVE</span>
           </div>
         </header>
 
@@ -98,7 +100,7 @@
           <button
             type="button"
             id="zoom-in"
-            class="zoom-btn"
+            class="hw-key zoom-btn"
             aria-label="Zoom in"
             title="Zoom in"
           >
@@ -107,7 +109,7 @@
           <button
             type="button"
             id="zoom-out"
-            class="zoom-btn"
+            class="hw-key zoom-btn"
             aria-label="Zoom out"
             title="Zoom out"
           >
@@ -116,22 +118,30 @@
           <button
             type="button"
             id="zoom-reset"
-            class="zoom-btn zoom-btn-reset"
+            class="hw-key zoom-btn zoom-btn-reset"
             aria-label="Reset zoom and center view"
             title="Reset view"
           >
-            Reset
+            RESET
           </button>
         </div>
 
         <aside id="terminal-popup" class="visible" aria-live="polite">
-          <div class="inspector-meta">
-            <span id="terminal-tier">CORE NODE</span>
+          <div class="inspector-strip">
+            <span class="strip-label">
+              <span class="led-pip led-amber" id="terminal-led" aria-hidden="true"></span>
+              <span id="terminal-tier">CORE NODE</span>
+            </span>
             <span id="terminal-count">02 BRANCHES</span>
           </div>
-          <div id="terminal-title">Tanish Mittal</div>
-          <div id="terminal-desc">
-            Core System. Architecting Intelligence at the Edge.
+          <div class="inspector-body">
+            <div id="terminal-title">Tanish Mittal</div>
+            <div id="terminal-desc">
+              Core System. Architecting Intelligence at the Edge.
+            </div>
+            <div class="inspector-hint">
+              CLICK NODE TO EXPAND &middot; DRAG PAN &middot; SCROLL ZOOM
+            </div>
           </div>
         </aside>
       </div>

@@ -2,11 +2,9 @@ import "/adaptive-fps.js";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.defaults({ overwrite: "auto" });
 
 document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("click", (e) => {
@@ -22,19 +20,19 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 280);
+      }, 180);
     }
   });
 });
 
-// --- 3D SCENE SETUP (Obsidian Lab) ---
+// --- 3D SCENE SETUP (Matte Carbon Hardware — ZERO neon bloom) ---
 const container = document.getElementById("webgl-container");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070a);
-scene.fog = new THREE.FogExp2(0x05070a, 0.0085);
+scene.background = new THREE.Color(0x0e0f11);
+scene.fog = new THREE.FogExp2(0x0e0f11, 0.0085);
 
-// Subtle grid floor for spatial reference
-const gridHelper = new THREE.GridHelper(220, 90, 0x16242b, 0x0b1117);
+// Precision matte grid floor for spatial reference
+const gridHelper = new THREE.GridHelper(220, 90, 0x2a2a2e, 0x1b1d21);
 gridHelper.position.y = -16;
 scene.add(gridHelper);
 
@@ -63,27 +61,15 @@ applySplitStageOffset();
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x05070a, 1);
+renderer.setClearColor(0x0e0f11, 1);
 container.appendChild(renderer.domElement);
 
-// --- POST-PROCESSING (RESTRAINED BLOOM) ---
-const renderScene = new RenderPass(scene, camera);
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.55, // refined strength
-  0.35, // radius
-  0.22, // threshold
-);
-const composer = new EffectComposer(renderer);
-composer.addPass(renderScene);
-composer.addPass(bloomPass);
-
-// --- NETWORK TOPOLOGY ---
+// --- NETWORK TOPOLOGY (Amber / Graphite / Bone / Acid-Lime) ---
 const layers = [
-  { nodes: 14, x: -20, color: 0x00f0b5 }, // Input
-  { nodes: 20, x: -6.5, color: 0x64748b }, // Hidden 1
-  { nodes: 20, x: 6.5, color: 0x64748b }, // Hidden 2
-  { nodes: 7, x: 20, color: 0xf2f5f8 }, // Output
+  { nodes: 14, x: -20, color: 0xff9f1c }, // Input — Phosphor Amber
+  { nodes: 20, x: -6.5, color: 0x555963 }, // Hidden 1 — Graphite
+  { nodes: 20, x: 6.5, color: 0x555963 }, // Hidden 2 — Graphite
+  { nodes: 7, x: 20, color: 0xf2f0ea }, // Output — Bone White
 ];
 
 const nodeGeometry = new THREE.SphereGeometry(0.48, 24, 24);
@@ -96,7 +82,7 @@ layers.forEach((layer, layerIdx) => {
     const material = new THREE.MeshBasicMaterial({
       color: layer.color,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.28,
     });
     const mesh = new THREE.Mesh(nodeGeometry, material);
 
@@ -119,10 +105,9 @@ layers.forEach((layer, layerIdx) => {
 const layerLineMaterials = [0, 1, 2].map(
   () =>
     new THREE.LineBasicMaterial({
-      color: 0x94a3b8,
+      color: 0x555963,
       transparent: true,
-      opacity: 0.06,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.14,
     }),
 );
 
@@ -142,9 +127,9 @@ for (let l = 0; l < layerMeshes.length - 1; l++) {
   });
 }
 
-// --- DATA PACKET PARTICLES (shared geometry + material, no .dispose()) ---
-const packetGeometry = new THREE.SphereGeometry(0.16, 8, 8);
-const packetMaterial = new THREE.MeshBasicMaterial({ color: 0x00f0b5 });
+// --- DATA PACKET PARTICLES (shared geometry + bone-white material, NO .dispose()) ---
+const packetGeometry = new THREE.SphereGeometry(0.18, 8, 8);
+const packetMaterial = new THREE.MeshBasicMaterial({ color: 0xf2f0ea });
 
 function spawnPacket(nodeA, nodeB) {
   const packet = new THREE.Mesh(packetGeometry, packetMaterial);
@@ -164,9 +149,9 @@ function spawnPacket(nodeA, nodeB) {
   });
 }
 
-// Background Ambient Dust
+// Background Ambient Dust (matte graphite/bone specks)
 const dustGeo = new THREE.BufferGeometry();
-const dustCount = 500;
+const dustCount = 460;
 const dustPos = new Float32Array(dustCount * 3);
 for (let i = 0; i < dustCount * 3; i++) {
   dustPos[i] = (Math.random() - 0.5) * 140;
@@ -174,20 +159,20 @@ for (let i = 0; i < dustCount * 3; i++) {
 dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
 const dustMat = new THREE.PointsMaterial({
   size: 0.14,
-  color: 0x94a3b8,
+  color: 0x8e929b,
   transparent: true,
-  opacity: 0.25,
-  blending: THREE.AdditiveBlending,
+  opacity: 0.24,
 });
 const dustMesh = new THREE.Points(dustGeo, dustMat);
 scene.add(dustMesh);
 
 // --- INTERSECTION OBSERVER & SCROLL LOGIC ---
+// Declared BEFORE initial update3DModel(0) call to prevent TDZ errors
 let currentStep = -1;
 let propagationInterval = null;
 let targetCamX = 0;
 let targetCamY = 2;
-gsap.defaults({ overwrite: "auto" });
+
 const steps = document.querySelectorAll(".step");
 const railDots = document.querySelectorAll(".step-rail-dot");
 const railFill = document.getElementById("step-rail-fill");
@@ -223,32 +208,6 @@ railDots.forEach((dot) => {
     }
   });
 });
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const stepIndex = parseInt(entry.target.getAttribute("data-step"), 10);
-        if (currentStep !== stepIndex) {
-          steps.forEach((s) => s.classList.remove("active"));
-          currentStep = stepIndex;
-          entry.target.classList.add("active");
-          syncStepRail(currentStep);
-          update3DModel(currentStep);
-        }
-      }
-    });
-  },
-  { rootMargin: "-35% 0px -45% 0px" },
-);
-
-steps.forEach((step) => observer.observe(step));
-if (steps[0]) {
-  currentStep = 0;
-  steps[0].classList.add("active");
-  syncStepRail(0);
-  update3DModel(0);
-}
 
 // --- ANIMATIONS & STATE MACHINE ---
 function update3DModel(step) {
@@ -286,7 +245,7 @@ function update3DModel(step) {
 
   gsap.to(camera.position, {
     z: camZ,
-    duration: 1.5,
+    duration: 1.4,
     ease: "power2.inOut",
   });
 
@@ -295,34 +254,39 @@ function update3DModel(step) {
     gsap.killTweensOf(node.material);
     gsap.killTweensOf(node.scale);
     node.material.color.setHex(node.userData.baseColor);
-    gsap.to(node.material, { opacity: 0.2, duration: 0.5 });
-    gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.5 });
+    gsap.to(node.material, { opacity: 0.28, duration: 0.45 });
+    gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.45 });
   });
 
   layerLineMaterials.forEach((mat) => {
     gsap.killTweensOf(mat);
-    mat.color.setHex(0x94a3b8);
-    gsap.to(mat, { opacity: 0.06, duration: 0.5 });
+    mat.color.setHex(0x555963);
+    gsap.to(mat, { opacity: 0.12, duration: 0.45 });
   });
 
   if (step === 0) {
-    layerMeshes[0].forEach((n) => gsap.to(n.material, { opacity: 0.72, duration: 0.6 }));
-    layerMeshes[3].forEach((n) => gsap.to(n.material, { opacity: 0.72, duration: 0.6 }));
-    layerLineMaterials.forEach((mat) => gsap.to(mat, { opacity: 0.1, duration: 0.8 }));
+    layerMeshes[0].forEach((n) => gsap.to(n.material, { opacity: 0.85, duration: 0.5 }));
+    layerMeshes[3].forEach((n) => gsap.to(n.material, { opacity: 0.85, duration: 0.5 }));
+    layerLineMaterials.forEach((mat) => gsap.to(mat, { opacity: 0.18, duration: 0.6 }));
   } else if (step === 1) {
     layerMeshes[0].forEach((node) => {
-      gsap.to(node.material, { opacity: 0.92, duration: 0.5 });
-      gsap.to(node.scale, { x: 1.32, y: 1.32, z: 1.32, duration: 0.5 });
+      node.material.color.setHex(0xff9f1c);
+      gsap.to(node.material, { opacity: 1.0, duration: 0.45 });
+      gsap.to(node.scale, { x: 1.32, y: 1.32, z: 1.32, duration: 0.45 });
     });
-    gsap.to(layerLineMaterials[0], { opacity: 0.18, duration: 0.6 });
+    layerLineMaterials[0].color.setHex(0xff9f1c);
+    gsap.to(layerLineMaterials[0], { opacity: 0.34, duration: 0.5 });
   } else if (step === 2) {
-    layerMeshes[0].forEach((n) => gsap.to(n.material, { opacity: 0.65, duration: 0.5 }));
-    layerMeshes[1].forEach((n) => gsap.to(n.material, { opacity: 0.65, duration: 0.5 }));
+    layerMeshes[0].forEach((n) => gsap.to(n.material, { opacity: 0.8, duration: 0.45 }));
+    layerMeshes[1].forEach((n) => {
+      n.material.color.setHex(0xf2f0ea);
+      gsap.to(n.material, { opacity: 0.78, duration: 0.45 });
+    });
     layerLineMaterials.forEach((mat, idx) => {
-      mat.color.setHex(idx === 0 ? 0x00f0b5 : 0x94a3b8);
+      mat.color.setHex(idx === 0 ? 0xff9f1c : 0x8e929b);
       gsap.to(mat, {
-        opacity: idx === 0 ? 0.28 : 0.16,
-        duration: 0.9 + idx * 0.15,
+        opacity: idx === 0 ? 0.42 : 0.24,
+        duration: 0.85 + idx * 0.15,
         yoyo: true,
         repeat: -1,
       });
@@ -331,22 +295,23 @@ function update3DModel(step) {
     [1, 2].forEach((l) => {
       layerMeshes[l].forEach((node, idx) => {
         const active = idx % 3 !== 0;
-        node.material.color.setHex(active ? 0x00f0b5 : 0x334155);
-        gsap.to(node.material, { opacity: active ? 0.88 : 0.14, duration: 0.5 });
+        node.material.color.setHex(active ? 0xff9f1c : 0x2e3138);
+        gsap.to(node.material, { opacity: active ? 0.96 : 0.28, duration: 0.45 });
         gsap.to(node.scale, {
           x: active ? 1.25 : 0.72,
           y: active ? 1.25 : 0.72,
           z: active ? 1.25 : 0.72,
-          duration: 0.5,
+          duration: 0.45,
         });
       });
     });
-    gsap.to(layerLineMaterials[1], { opacity: 0.18, duration: 0.6 });
+    layerLineMaterials[1].color.setHex(0xff9f1c);
+    gsap.to(layerLineMaterials[1], { opacity: 0.32, duration: 0.5 });
   } else if (step === 4) {
-    nodes.forEach((n) => gsap.to(n.material, { opacity: 0.48, duration: 0.5 }));
+    nodes.forEach((n) => gsap.to(n.material, { opacity: 0.58, duration: 0.45 }));
     layerLineMaterials.forEach((mat) => {
-      mat.color.setHex(0x64748b);
-      gsap.to(mat, { opacity: 0.14, duration: 0.6 });
+      mat.color.setHex(0x8e929b);
+      gsap.to(mat, { opacity: 0.22, duration: 0.5 });
     });
     propagationInterval = setInterval(() => {
       const l = Math.floor(Math.random() * 3);
@@ -357,19 +322,20 @@ function update3DModel(step) {
   } else if (step === 5) {
     layerMeshes[3].forEach((node, idx) => {
       const isWinner = idx === 3;
-      node.material.color.setHex(isWinner ? 0x00f0b5 : 0x94a3b8);
-      gsap.to(node.material, { opacity: isWinner ? 1.0 : 0.35, duration: 0.5 });
+      node.material.color.setHex(isWinner ? 0xc8ff00 : 0x8e929b);
+      gsap.to(node.material, { opacity: isWinner ? 1.0 : 0.45, duration: 0.45 });
       gsap.to(node.scale, {
         x: isWinner ? 1.85 : 0.9,
         y: isWinner ? 1.85 : 0.9,
         z: isWinner ? 1.85 : 0.9,
-        duration: 0.5,
+        duration: 0.45,
       });
     });
-    gsap.to(layerLineMaterials[2], { opacity: 0.22, duration: 0.6 });
+    layerLineMaterials[2].color.setHex(0xf2f0ea);
+    gsap.to(layerLineMaterials[2], { opacity: 0.3, duration: 0.5 });
   } else if (step === 6) {
-    nodes.forEach((n) => gsap.to(n.material, { opacity: 0.45, duration: 0.8 }));
-    layerLineMaterials.forEach((mat) => gsap.to(mat, { opacity: 0.1, duration: 0.8 }));
+    nodes.forEach((n) => gsap.to(n.material, { opacity: 0.56, duration: 0.65 }));
+    layerLineMaterials.forEach((mat) => gsap.to(mat, { opacity: 0.16, duration: 0.65 }));
     propagationInterval = setInterval(() => {
       const l = Math.floor(Math.random() * 3);
       const from = Math.floor(Math.random() * layerMeshes[l].length);
@@ -377,6 +343,32 @@ function update3DModel(step) {
       spawnPacket(layerMeshes[l][from], layerMeshes[l + 1][to]);
     }, 110);
   }
+}
+
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const stepIndex = parseInt(entry.target.getAttribute("data-step"), 10);
+        if (currentStep !== stepIndex) {
+          steps.forEach((s) => s.classList.remove("active"));
+          currentStep = stepIndex;
+          entry.target.classList.add("active");
+          syncStepRail(currentStep);
+          update3DModel(currentStep);
+        }
+      }
+    });
+  },
+  { rootMargin: "-35% 0px -45% 0px" },
+);
+
+steps.forEach((step) => observer.observe(step));
+if (steps[0]) {
+  currentStep = 0;
+  steps[0].classList.add("active");
+  syncStepRail(0);
+  update3DModel(0);
 }
 
 // --- RENDER LOOP ---
@@ -389,9 +381,9 @@ window.addEventListener("mousemove", (e) => {
   mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
 });
 
-let disablePostProcessing = window.innerWidth < 768;
+let reduceMotionStep = false;
 window.addEventListener("fpsDowngrade", () => {
-  disablePostProcessing = true;
+  reduceMotionStep = true;
 });
 
 let isPaused = document.hidden;
@@ -405,9 +397,10 @@ function animate() {
   rafId = requestAnimationFrame(animate);
   const elapsedTime = clock.getElapsedTime();
 
+  const bobAmp = reduceMotionStep ? 0.1 : 0.22;
   nodes.forEach((node) => {
     node.position.y =
-      node.userData.baseY + Math.sin(elapsedTime * 1.15 + node.position.x) * 0.22;
+      node.userData.baseY + Math.sin(elapsedTime * 1.15 + node.position.x) * bobAmp;
   });
 
   // Gentle camera parallax anchored to active step target
@@ -417,11 +410,7 @@ function animate() {
 
   dustMesh.rotation.y = elapsedTime * 0.015;
 
-  if (disablePostProcessing) {
-    renderer.render(scene, camera);
-  } else {
-    composer.render();
-  }
+  renderer.render(scene, camera);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -437,6 +426,5 @@ animate();
 window.addEventListener("resize", () => {
   applySplitStageOffset();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x05070a, 1);
-  composer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x0e0f11, 1);
 });

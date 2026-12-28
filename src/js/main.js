@@ -110,12 +110,59 @@ function initHUDControls() {
   });
 }
 
+function initNavScrollSpy() {
+  const links = Array.from(document.querySelectorAll(".nav-link[data-section]"));
+  if (links.length === 0) return;
+
+  const sections = links
+    .map((link) => {
+      const id = link.dataset.section;
+      const el = document.getElementById(id);
+      return el ? { id, el, link } : null;
+    })
+    .filter(Boolean);
+
+  if (sections.length === 0) return;
+
+  let activeId = "";
+  const setActive = (id) => {
+    if (id === activeId) return;
+    activeId = id;
+    sections.forEach((s) => {
+      const isMatch = s.id === id;
+      s.link.classList.toggle("active", isMatch);
+      if (isMatch) {
+        s.link.setAttribute("aria-current", "location");
+      } else {
+        s.link.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  const update = () => {
+    const probeY = window.scrollY + Math.min(220, window.innerHeight * 0.28);
+    let current = sections[0].id;
+    for (const s of sections) {
+      const top = s.el.getBoundingClientRect().top + window.scrollY;
+      if (probeY >= top) {
+        current = s.id;
+      }
+    }
+    setActive(current);
+  };
+
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  update();
+}
+
 function initCopyEmail() {
   const btn = document.getElementById("copy-email-btn");
   const badge = document.getElementById("copy-email-badge");
   if (!btn || !badge) return;
 
-  const defaultHTML = badge.innerHTML;
+  const label = badge.querySelector(".copy-label");
+  const defaultText = label ? label.textContent : "COPY_EMAIL";
   let resetTimer = null;
 
   const copyFallback = (text) => {
@@ -147,11 +194,11 @@ function initCopyEmail() {
     }
 
     btn.classList.add("is-copied");
-    badge.textContent = "Copied ✓";
+    if (label) label.textContent = "COPIED ●";
     clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {
       btn.classList.remove("is-copied");
-      badge.innerHTML = defaultHTML;
+      if (label) label.textContent = defaultText;
     }, 2000);
   });
 }
@@ -239,7 +286,7 @@ function initPageTransitions() {
       document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 260);
+      }, 180);
     }
   });
 }
@@ -280,31 +327,12 @@ function initCursorReticle() {
   );
 
   const tick = () => {
-    curX += (targetX - curX) * 0.24;
-    curY += (targetY - curY) * 0.24;
+    curX += (targetX - curX) * 0.28;
+    curY += (targetY - curY) * 0.28;
     cursor.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-}
-
-function initMagneticCTA() {
-  if (prefersReducedMotion || isTouchDevice) return;
-  const btn = document.getElementById("hero-cta");
-  if (!btn) return;
-
-  btn.addEventListener("mousemove", (e) => {
-    const rect = btn.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    const pullX = Math.max(-7, Math.min(7, relX * 0.14));
-    const pullY = Math.max(-5, Math.min(5, relY * 0.16));
-    btn.style.transform = `translate3d(${pullX.toFixed(1)}px, ${pullY.toFixed(1)}px, 0)`;
-  });
-
-  btn.addEventListener("mouseleave", () => {
-    btn.style.transform = "translate3d(0px, 0px, 0px)";
-  });
 }
 
 function initScrollTelemetry() {
@@ -335,18 +363,18 @@ function initHTMLGSAP() {
   if (prefersReducedMotion) return;
 
   gsap.utils
-    .toArray("#explore .card, #explore .section-header, #contact .contact-inner")
+    .toArray("#explore .lab-bay, #contact .patch-bay")
     .forEach((el) => {
       gsap.from(el, {
         scrollTrigger: {
           trigger: el,
-          start: "top 88%",
+          start: "top 90%",
           toggleActions: "play none none reverse",
         },
-        y: 32,
+        y: 16,
         opacity: 0,
-        duration: 0.7,
-        ease: "power3.out",
+        duration: 0.35,
+        ease: "power2.out",
       });
     });
 }
@@ -426,11 +454,10 @@ function initDepthChamber() {
     const speedMag = Math.min(1, Math.abs(currentVelocity) / 85);
     setScrollVelocity(speedMag * Math.sign(currentVelocity || 1));
 
-    // Dynamic scroll-velocity perspective: 1200px -> 820px
     const targetPerspective = prefersReducedMotion
       ? 1200
-      : 1200 - speedMag * 380;
-    currentPerspective += (targetPerspective - currentPerspective) * 0.14;
+      : 1200 - speedMag * 340;
+    currentPerspective += (targetPerspective - currentPerspective) * 0.16;
     if (perspectiveEl) {
       perspectiveEl.style.perspective = `${currentPerspective.toFixed(0)}px`;
     }
@@ -465,27 +492,22 @@ function initDepthChamber() {
       let pointerEvents = "none";
 
       if (dz > 280) {
-        // Passed behind camera
         opacity = 0;
       } else if (dz > 180) {
-        // Smooth exit fade
         opacity = Math.max(0, 1 - (dz - 180) / 100);
       } else if (dz >= -480) {
-        // Active hero card
         opacity = 1;
         isActive = true;
         pointerEvents = "auto";
       } else if (dz >= -1520) {
-        // Next ghost card (~0.28 at -950, fading cleanly to 0 past 1.6 slots)
-        const ghostT = (-480 - dz) / 470; // 0 at -480, 1 at -950
+        const ghostT = (-480 - dz) / 470;
         if (dz >= -950) {
-          opacity = 1 - ghostT * 0.72; // 1.0 -> 0.28
+          opacity = 1 - ghostT * 0.72;
         } else {
-          const tailT = (-950 - dz) / 570; // 0 at -950, 1 at -1520
+          const tailT = (-950 - dz) / 570;
           opacity = Math.max(0, 0.28 * (1 - tailT));
         }
       } else {
-        // >1.6 slots away: completely invisible
         opacity = 0;
       }
 
@@ -498,7 +520,7 @@ function initDepthChamber() {
     if (closestIdx !== lastActiveIndex) {
       lastActiveIndex = closestIdx;
       if (currentCounter) {
-        currentCounter.textContent = String(closestIdx + 1).padStart(2, "0");
+        currentCounter.textContent = String(closestIdx + 1).padStart(3, "0");
       }
       dots.forEach((dot, i) => {
         dot.classList.toggle("active", i === closestIdx);
@@ -526,10 +548,9 @@ function initDepthChamber() {
 }
 
 /**
- * Unboxed Living Interactive ASCII Silhouette Portrait
- * - Masks out the misty/bright background of /ascii-portrait.webp
- * - Renders ONLY the portrait silhouette on a transparent canvas
- * - Cursor-reactive spring physics (0ms idle CPU when settled / not hovering)
+ * Interactive ASCII Silhouette Portrait
+ * - Palette: Bone-white (#F2F0EA), Cool Gray (#8E929B), Phosphor Amber (#FF9F1C)
+ * - Cursor-reactive spring physics (0ms idle CPU when settled)
  */
 function renderLivingASCII() {
   const canvas = document.getElementById("ascii-canvas");
@@ -550,7 +571,6 @@ function renderLivingASCII() {
     offCtx.drawImage(img, 0, 0, cols, rows);
     const data = offCtx.getImageData(0, 0, cols, rows).data;
 
-    // Sample upper corner patches to estimate misty background color
     const sampleBg = () => {
       let rSum = 0;
       let gSum = 0;
@@ -598,11 +618,9 @@ function renderLivingASCII() {
         const b = data[idx + 2];
 
         const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-        const distBg =
-          Math.hypot(r - bgR, g - bgG, b - bgB) / 255;
+        const distBg = Math.hypot(r - bgR, g - bgG, b - bgB) / 255;
         const warmth = (r - b) / 255;
 
-        // Soft anatomical envelope (head centered around 0.46, 0.36; shoulders flare below 0.56)
         const inHead =
           Math.pow((nx - 0.49) / 0.25, 2) + Math.pow((ny - 0.42) / 0.30, 2);
         const inShoulders =
@@ -610,7 +628,6 @@ function renderLivingASCII() {
           Math.pow((nx - 0.44) / 0.46, 2) + Math.pow((ny - 0.94) / 0.44, 2) <
             1.0;
 
-        // Keep dark hair/jacket, warm skin tones, or pixels distinctly separated from misty bg
         const isDarkSubject = lum < 0.46 && (inHead < 1.35 || inShoulders);
         const isWarmSkin = warmth > 0.08 && lum > 0.2 && inHead < 1.05;
         const isHighContrastFeature = distBg > 0.22 && (inHead < 1.2 || inShoulders);
@@ -619,7 +636,6 @@ function renderLivingASCII() {
           continue;
         }
 
-        // Feather edges near top/sides of the silhouette
         let edgeFade = 1;
         if (ny < 0.14) edgeFade *= ny / 0.14;
         if (nx < 0.04) edgeFade *= nx / 0.04;
@@ -627,7 +643,6 @@ function renderLivingASCII() {
         if (ny > 0.94) edgeFade *= (1 - ny) / 0.06;
         if (edgeFade < 0.18) continue;
 
-        // Map dark hair/jacket + bright face highlights cleanly for dark obsidian bg
         const invertedTone = Math.min(
           1,
           Math.max(0, isWarmSkin ? 0.58 + lum * 0.42 : 0.95 - lum * 0.95),
@@ -635,15 +650,15 @@ function renderLivingASCII() {
         const char = ramp[Math.floor(invertedTone * maxIdx)];
         if (char === " ") continue;
 
-        let color = "#8BA0B4";
+        let color = "#8E929B";
         if (isWarmSkin && lum > 0.48) {
-          color = "#F2F5F8";
+          color = "#F2F0EA";
         } else if (distBg > 0.34 && lum > 0.56) {
-          color = "#00F0B5";
+          color = "#FF9F1C";
         } else if (lum < 0.22) {
-          color = "#4B6073";
+          color = "#5A5E68";
         } else if (isWarmSkin) {
-          color = "#C8D4E0";
+          color = "#C5C7CE";
         }
 
         const homeX = x * charW + charW * 0.5;
@@ -690,9 +705,8 @@ function renderLivingASCII() {
           }
         }
 
-        // Smooth spring back to home position
-        const springX = (p.homeX - p.x) * 0.09;
-        const springY = (p.homeY - p.y) * 0.09;
+        const springX = (p.homeX - p.x) * 0.1;
+        const springY = (p.homeY - p.y) * 0.1;
         p.vx = (p.vx + springX) * 0.78;
         p.vy = (p.vy + springY) * 0.78;
         p.x += p.vx;
@@ -715,7 +729,6 @@ function renderLivingASCII() {
       if (pointer.active || maxMotion > 0.08) {
         rafId = requestAnimationFrame(drawFrame);
       } else {
-        // Snap cleanly to home coordinates and stop rAF (0ms idle CPU)
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.x = p.homeX;
@@ -741,7 +754,6 @@ function renderLivingASCII() {
       }
     };
 
-    // Initial static paint
     drawFrame();
 
     if (!prefersReducedMotion && !isTouchDevice) {
@@ -773,21 +785,19 @@ function renderLivingASCII() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Mount WebGL background immediately on first frame
   requestAnimationFrame(() => initWebGL());
 
   initHUDControls();
+  initNavScrollSpy();
   initCopyEmail();
   initKeyboardChords();
   initPageTransitions();
   initCursorReticle();
-  initMagneticCTA();
   initScrollTelemetry();
   initHTMLGSAP();
   initDepthChamber();
   renderLivingASCII();
 
-  // Close mobile sidebar on outside click
   document.addEventListener("click", (e) => {
     const menu = document.getElementById("sidebar");
     if (!menu || !menu.classList.contains("open")) return;
@@ -797,7 +807,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Close sidebar / game modal on Escape
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     const menu = document.getElementById("sidebar");

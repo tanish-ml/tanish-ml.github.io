@@ -13,21 +13,21 @@ document.addEventListener("DOMContentLoaded", () => {
       if (link.hash && link.pathname === window.location.pathname) return;
       e.preventDefault();
       document.body.classList.add("page-leaving");
-      setTimeout(() => {
+          setTimeout(() => {
         window.location.href = link.href;
-      }, 280);
+      }, 180);
     }
   });
 });
 
-// --- PALETTE: Restrained 3-Tier Obsidian / Teal / Porcelain Hierarchy ---
+// --- PALETTE: 3-Tier Swiss-Cassette Hardware Hierarchy ---
 const TIER_COLORS = {
-  root: "#F2F5F8",
-  tier1: "#00F0B5",
-  tier2: "#94A3B8",
-  tier3: "#64748B",
-  active: "#00F0B5",
-  bg: "#05070A",
+  root: "#F2F0EA",
+  tier1: "#FF9F1C",
+  tier2: "#8E929B",
+  tier3: "#555963",
+  active: "#FF9F1C",
+  bg: "#0E0F11",
 };
 
 function getNodeColor(d) {
@@ -345,11 +345,11 @@ function updateActiveHighlight() {
       activeIds.has(d.target.id)
         ? TIER_COLORS.active
         : d.target.depth === 1
-          ? "rgba(0, 240, 181, 0.35)"
-          : "rgba(148, 163, 184, 0.28)",
+          ? "rgba(255, 159, 28, 0.38)"
+          : "rgba(142, 146, 155, 0.28)",
     )
     .style("stroke-opacity", (d) =>
-      activeIds.has(d.target.id) ? 0.9 : 0.65,
+      activeIds.has(d.target.id) ? 0.95 : 0.7,
     );
 }
 
@@ -438,8 +438,8 @@ function updateLabelPill(nodeGroup) {
       .attr("y", bbox.y - padY)
       .attr("width", Math.max(bbox.width + padX * 2, 0))
       .attr("height", Math.max(bbox.height + padY * 2, 0))
-      .attr("rx", 4)
-      .attr("ry", 4);
+      .attr("rx", 2)
+      .attr("ry", 2);
   });
 }
 
@@ -503,7 +503,7 @@ function update(source, duration = 420) {
     .text((d) => d.data.name)
     .style("fill-opacity", duration === 0 ? 1 : 1e-6)
     .style("fill", (d) =>
-      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#E2F8F2" : "#CBD5E1",
+      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#F2F0EA" : "#C5C7CE",
     );
 
   const nodeUpdate = nodeEnter.merge(node);
@@ -513,7 +513,7 @@ function update(source, duration = 420) {
     .attr("x", (d) => (d.children ? -14 : 14))
     .attr("text-anchor", (d) => (d.children ? "end" : "start"))
     .style("fill", (d) =>
-      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#E2F8F2" : "#CBD5E1",
+      d.depth === 0 ? TIER_COLORS.root : d.depth === 1 ? "#F2F0EA" : "#C5C7CE",
     );
 
   updateLabelPill(nodeUpdate);
@@ -616,8 +616,12 @@ function updateTerminal(d) {
   titleEl.textContent = d.data.name;
   descEl.textContent = d.data.desc;
 
-  terminal.style.borderTopColor =
-    d.depth === 0 ? TIER_COLORS.root : TIER_COLORS.active;
+  terminal.style.borderTopColor = "";
+  const ledEl = document.getElementById("terminal-led");
+  if (ledEl) {
+    ledEl.classList.remove("led-amber", "led-lime");
+    ledEl.classList.add(d.depth === 0 ? "led-lime" : "led-amber");
+  }
   terminal.classList.add("visible");
 }
 
@@ -687,7 +691,7 @@ function animateParticles() {
 
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.baseRadius, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(242, 245, 248, ${p.alpha})`;
+    ctx.fillStyle = `rgba(242, 240, 234, ${p.alpha})`;
     ctx.fill();
   }
 

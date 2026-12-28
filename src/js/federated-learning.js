@@ -2,9 +2,6 @@ import "/adaptive-fps.js";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   document.body.addEventListener("click", (e) => {
@@ -20,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.add("page-leaving");
       setTimeout(() => {
         window.location.href = link.href;
-      }, 280);
+      }, 180);
     }
   });
 });
@@ -28,11 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
 gsap.registerPlugin(ScrollTrigger);
 gsap.defaults({ overwrite: "auto" });
 
-// --- 3D SCENE SETUP (Obsidian Lab) ---
+// --- 3D SCENE SETUP (Matte Carbon Hardware — ZERO neon bloom) ---
 const container = document.getElementById("webgl-container");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x05070a);
-scene.fog = new THREE.FogExp2(0x05070a, 0.011);
+scene.background = new THREE.Color(0x0e0f11);
+scene.fog = new THREE.FogExp2(0x0e0f11, 0.011);
 
 const camera = new THREE.PerspectiveCamera(
   48,
@@ -59,70 +56,56 @@ applySplitStageOffset();
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x05070a, 1);
+renderer.setClearColor(0x0e0f11, 1);
 container.appendChild(renderer.domElement);
-
-// --- POST-PROCESSING (RESTRAINED BLOOM) ---
-const renderScene = new RenderPass(scene, camera);
-const bloomPass = new UnrealBloomPass(
-  new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.52, // refined strength
-  0.34, // radius
-  0.22, // threshold
-);
-const composer = new EffectComposer(renderer);
-composer.addPass(renderScene);
-composer.addPass(bloomPass);
 
 // --- NETWORK CONSTRUCTION ---
 const networkGroup = new THREE.Group();
 scene.add(networkGroup);
 
-// 1. Central Server Node (Wireframe + core + subtle halo)
+// 1. Central Server Node (Amber wireframe + matte carbon core + subtle shell)
 const serverGeo = new THREE.IcosahedronGeometry(6.5, 2);
 const serverMat = new THREE.MeshBasicMaterial({
-  color: 0x00f0b5,
+  color: 0xff9f1c,
   wireframe: true,
   transparent: true,
-  opacity: 0.55,
+  opacity: 0.72,
 });
 const serverNode = new THREE.Mesh(serverGeo, serverMat);
 networkGroup.add(serverNode);
 
 const serverCoreGeo = new THREE.SphereGeometry(5.5, 32, 32);
 const serverCoreMat = new THREE.MeshBasicMaterial({
-  color: 0x1e3a5f,
+  color: 0x1b1d21,
   transparent: true,
-  opacity: 0.45,
+  opacity: 0.85,
 });
 const serverCore = new THREE.Mesh(serverCoreGeo, serverCoreMat);
 networkGroup.add(serverCore);
 
 const serverHaloGeo = new THREE.SphereGeometry(8.6, 24, 24);
 const serverHaloMat = new THREE.MeshBasicMaterial({
-  color: 0x00f0b5,
+  color: 0xff9f1c,
   transparent: true,
-  opacity: 0.08,
-  blending: THREE.AdditiveBlending,
+  opacity: 0.06,
   depthWrite: false,
 });
 const serverHalo = new THREE.Mesh(serverHaloGeo, serverHaloMat);
 networkGroup.add(serverHalo);
 
-// 1b. Orbital Rings around Central Core
+// 1b. Orbital Rings around Central Core (matte hardware geometry)
 const orbitalRings = [];
 const ringConfigs = [
-  { radius: 11, tube: 0.1, color: 0x00f0b5, rx: Math.PI / 2.2, rz: 0.25, speed: 0.006 },
-  { radius: 15.5, tube: 0.08, color: 0x93c5fd, rx: Math.PI / 3.1, rz: -0.4, speed: -0.0042 },
-  { radius: 20, tube: 0.07, color: 0x64748b, rx: Math.PI / 1.75, rz: 0.6, speed: 0.003 },
+  { radius: 11, tube: 0.1, color: 0xff9f1c, rx: Math.PI / 2.2, rz: 0.25, speed: 0.006 },
+  { radius: 15.5, tube: 0.08, color: 0xf2f0ea, rx: Math.PI / 3.1, rz: -0.4, speed: -0.0042 },
+  { radius: 20, tube: 0.07, color: 0x555963, rx: Math.PI / 1.75, rz: 0.6, speed: 0.003 },
 ];
 ringConfigs.forEach((cfg) => {
   const ringGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 12, 96);
   const ringMat = new THREE.MeshBasicMaterial({
     color: cfg.color,
     transparent: true,
-    opacity: 0.35,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.42,
   });
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.rotation.x = cfg.rx;
@@ -135,10 +118,9 @@ ringConfigs.forEach((cfg) => {
 // 1c. Incoming Data Stream Rays (single shared material — NO .clone())
 const streamGroup = new THREE.Group();
 const streamMat = new THREE.LineBasicMaterial({
-  color: 0x94a3b8,
+  color: 0x8e929b,
   transparent: true,
-  opacity: 0.2,
-  blending: THREE.AdditiveBlending,
+  opacity: 0.28,
 });
 const streamCount = 24;
 for (let i = 0; i < streamCount; i++) {
@@ -160,7 +142,7 @@ networkGroup.add(streamGroup);
 const edgeNodes = [];
 const lines = [];
 const lineMaterial = new THREE.LineBasicMaterial({
-  color: 0x64748b,
+  color: 0x555963,
   transparent: true,
   opacity: 0.0,
 });
@@ -177,7 +159,7 @@ for (let i = 0; i < numEdges; i++) {
   const z = r * Math.cos(phi);
 
   const edgeMat = new THREE.MeshBasicMaterial({
-    color: 0x94a3b8,
+    color: 0x8e929b,
     transparent: true,
     opacity: 0.0,
   });
@@ -202,7 +184,7 @@ for (let i = 0; i < numEdges; i++) {
   lines.push(line);
 }
 
-// 3. Data Packets (cached shared materials by color — no per-packet alloc/dispose)
+// 3. Data Packets (cached shared materials by color — NO per-packet alloc/dispose)
 const packetGeo = new THREE.SphereGeometry(0.38, 8, 8);
 const packetMaterialCache = new Map();
 function getPacketMaterial(colorHex) {
@@ -307,6 +289,149 @@ railDots.forEach((dot) => {
   });
 });
 
+// --- ANIMATIONS & STATE MACHINE ---
+function update3DModel(step) {
+  clearInterval(packetInterval);
+  clearInterval(shakeInterval);
+
+  gsap.killTweensOf(serverNode.position);
+  gsap.killTweensOf(serverCoreMat);
+  gsap.killTweensOf(lineMaterial);
+  gsap.killTweensOf(streamMat);
+  serverNode.position.set(0, 0, 0);
+  serverCore.position.set(0, 0, 0);
+  serverHalo.position.set(0, 0, 0);
+
+  if (step === 0) {
+    // Centralized Cloud — Amber wireframe + matte carbon core + bone-white streams
+    gsap.to(camera.position, { x: 0, y: 12, z: 72, duration: 1.4, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x1b1d21);
+    gsap.to(serverCoreMat, { opacity: 0.85, duration: 0.9 });
+    serverMat.color.setHex(0xff9f1c);
+    serverHaloMat.color.setHex(0xff9f1c);
+    gsap.to(serverHaloMat, { opacity: 0.06, duration: 0.9 });
+    orbitalRings.forEach((ring) => {
+      ring.material.color.setHex(ring.userData.baseColor);
+      gsap.to(ring.material, { opacity: 0.42, duration: 0.9 });
+    });
+    streamMat.color.setHex(0x8e929b);
+    gsap.to(streamMat, { opacity: 0.28, duration: 0.9 });
+    edgeNodes.forEach((node) => gsap.to(node.material, { opacity: 0, duration: 0.7 }));
+    gsap.to(lineMaterial, { opacity: 0, duration: 0.7 });
+    packetInterval = setInterval(() => spawnExternalPacket(0xf2f0ea, 1.9, false), 150);
+  } else if (step === 1) {
+    // Bottlenecks & Privacy — Laser Vermilion overload state
+    gsap.to(camera.position, { x: -8, y: 14, z: 66, duration: 1.5, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x5c1410);
+    gsap.to(serverCoreMat, { opacity: 0.88, duration: 0.7 });
+    serverMat.color.setHex(0xff3b30);
+    serverHaloMat.color.setHex(0xff3b30);
+    gsap.to(serverHaloMat, { opacity: 0.1, duration: 0.7 });
+    orbitalRings.forEach((ring) => {
+      ring.material.color.setHex(0xff3b30);
+      gsap.to(ring.material, { opacity: 0.52, duration: 0.7 });
+    });
+    streamMat.color.setHex(0xff3b30);
+    gsap.to(streamMat, { opacity: 0.4, duration: 0.5 });
+    edgeNodes.forEach((node) => gsap.to(node.material, { opacity: 0, duration: 0.7 }));
+    gsap.to(lineMaterial, { opacity: 0, duration: 0.7 });
+    packetInterval = setInterval(() => spawnExternalPacket(0xff3b30, 1.0, true), 65);
+    shakeInterval = setInterval(() => {
+      serverNode.position.x = (Math.random() - 0.5) * 0.9;
+      serverNode.position.y = (Math.random() - 0.5) * 0.9;
+      serverCore.position.x = serverNode.position.x;
+      serverCore.position.y = serverNode.position.y;
+      serverHalo.position.x = serverNode.position.x;
+      serverHalo.position.y = serverNode.position.y;
+    }, 55);
+  } else if (step === 2) {
+    // Edge AI Solution — Spawning distributed hardware nodes
+    gsap.to(camera.position, { x: 0, y: 24, z: 72, duration: 1.6, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x1b1d21);
+    gsap.to(serverCoreMat, { opacity: 0.75, duration: 1.0 });
+    serverMat.color.setHex(0xff9f1c);
+    serverHaloMat.color.setHex(0xff9f1c);
+    gsap.to(serverHaloMat, { opacity: 0.05, duration: 0.9 });
+    orbitalRings.forEach((ring) => {
+      ring.material.color.setHex(ring.userData.baseColor);
+      gsap.to(ring.material, { opacity: 0.28, duration: 0.9 });
+    });
+    gsap.to(streamMat, { opacity: 0.0, duration: 0.7 });
+    lineMaterial.color.setHex(0x555963);
+    gsap.to(lineMaterial, { opacity: 0.14, duration: 1.1 });
+    edgeNodes.forEach((node, i) => {
+      node.material.color.setHex(0x8e929b);
+      node.scale.set(0.1, 0.1, 0.1);
+      gsap.to(node.material, { opacity: 0.68, duration: 0.75, delay: i * 0.007 });
+      gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.75, ease: "back.out", delay: i * 0.007 });
+    });
+  } else if (step === 3) {
+    // Local Training — Amber pulsing edge nodes, zero raw upload
+    gsap.to(camera.position, { x: 12, y: 14, z: 62, duration: 1.6, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x141517);
+    gsap.to(serverCoreMat, { opacity: 0.6, duration: 0.9 });
+    serverMat.color.setHex(0x8e929b);
+    serverHaloMat.color.setHex(0x555963);
+    gsap.to(serverHaloMat, { opacity: 0.03, duration: 0.9 });
+    orbitalRings.forEach((ring) => gsap.to(ring.material, { opacity: 0.18, duration: 0.9 }));
+    gsap.to(streamMat, { opacity: 0.0, duration: 0.5 });
+    gsap.to(lineMaterial, { opacity: 0.05, duration: 0.9 });
+    edgeNodes.forEach((node) => {
+      node.material.color.setHex(0xff9f1c);
+      gsap.killTweensOf(node.material);
+      gsap.killTweensOf(node.scale);
+      gsap.to(node.material, { opacity: 0.92, duration: 0.6 + Math.random() * 0.8, yoyo: true, repeat: -1 });
+      gsap.to(node.scale, { x: 1.38, y: 1.38, z: 1.38, duration: 0.6 + Math.random() * 0.8, yoyo: true, repeat: -1 });
+    });
+  } else if (step === 4) {
+    // Secure Aggregation (FedAvg) — Subtle Acid-Lime convergence pulses
+    gsap.to(camera.position, { x: 0, y: 18, z: 74, duration: 1.6, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x2e3138);
+    gsap.to(serverCoreMat, { opacity: 0.82, duration: 0.8, yoyo: true, repeat: -1 });
+    serverMat.color.setHex(0xc8ff00);
+    serverHaloMat.color.setHex(0xc8ff00);
+    gsap.to(serverHaloMat, { opacity: 0.07, duration: 0.8 });
+    orbitalRings.forEach((ring, idx) => {
+      ring.material.color.setHex(idx === 0 ? 0xc8ff00 : 0xff9f1c);
+      gsap.to(ring.material, { opacity: 0.4, duration: 0.8 });
+    });
+    gsap.to(streamMat, { opacity: 0.12, duration: 0.8 });
+    lineMaterial.color.setHex(0xc8ff00);
+    gsap.to(lineMaterial, { opacity: 0.18, duration: 0.9 });
+    edgeNodes.forEach((node) => {
+      gsap.killTweensOf(node.material);
+      gsap.killTweensOf(node.scale);
+      node.material.color.setHex(0xf2f0ea);
+      gsap.to(node.material, { opacity: 0.65, duration: 0.8 });
+      gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.8 });
+    });
+    packetInterval = setInterval(() => spawnInternalPacket(false, 0xc8ff00, 0.55), 52);
+  } else if (step === 5) {
+    // Federated Edge AI — Global amber broadcast to bone-white fleet
+    gsap.to(camera.position, { x: -6, y: 24, z: 84, duration: 1.6, ease: "power2.inOut" });
+    serverCoreMat.color.setHex(0x1b1d21);
+    gsap.to(serverCoreMat, { opacity: 0.82, duration: 1.2 });
+    serverMat.color.setHex(0xff9f1c);
+    serverHaloMat.color.setHex(0xff9f1c);
+    gsap.to(serverHaloMat, { opacity: 0.06, duration: 1.2 });
+    orbitalRings.forEach((ring) => {
+      ring.material.color.setHex(ring.userData.baseColor);
+      gsap.to(ring.material, { opacity: 0.36, duration: 1.2 });
+    });
+    gsap.to(streamMat, { opacity: 0.1, duration: 1.2 });
+    lineMaterial.color.setHex(0x555963);
+    gsap.to(lineMaterial, { opacity: 0.14, duration: 1.2 });
+    edgeNodes.forEach((node) => {
+      gsap.killTweensOf(node.material);
+      gsap.killTweensOf(node.scale);
+      node.material.color.setHex(0xf2f0ea);
+      gsap.to(node.material, { opacity: 0.62, duration: 1.2 });
+      gsap.to(node.scale, { x: 1.05, y: 1.05, z: 1.05, duration: 1.2 });
+    });
+    packetInterval = setInterval(() => spawnInternalPacket(true, 0xff9f1c, 0.72), 70);
+  }
+}
+
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -333,145 +458,9 @@ if (steps[0]) {
   update3DModel(0);
 }
 
-// --- ANIMATIONS & STATE MACHINE ---
-function update3DModel(step) {
-  clearInterval(packetInterval);
-  clearInterval(shakeInterval);
-
-  gsap.killTweensOf(serverNode.position);
-  gsap.killTweensOf(serverCoreMat);
-  gsap.killTweensOf(lineMaterial);
-  gsap.killTweensOf(streamMat);
-  serverNode.position.set(0, 0, 0);
-  serverCore.position.set(0, 0, 0);
-  serverHalo.position.set(0, 0, 0);
-
-  if (step === 0) {
-    gsap.to(camera.position, { x: 0, y: 12, z: 72, duration: 1.5, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x1e3a5f);
-    gsap.to(serverCoreMat, { opacity: 0.5, duration: 1 });
-    serverMat.color.setHex(0x00f0b5);
-    serverHaloMat.color.setHex(0x00f0b5);
-    gsap.to(serverHaloMat, { opacity: 0.09, duration: 1 });
-    orbitalRings.forEach((ring) => {
-      ring.material.color.setHex(ring.userData.baseColor);
-      gsap.to(ring.material, { opacity: 0.36, duration: 1 });
-    });
-    streamMat.color.setHex(0x94a3b8);
-    gsap.to(streamMat, { opacity: 0.22, duration: 1 });
-    edgeNodes.forEach((node) => gsap.to(node.material, { opacity: 0, duration: 0.8 }));
-    gsap.to(lineMaterial, { opacity: 0, duration: 0.8 });
-    packetInterval = setInterval(() => spawnExternalPacket(0x00f0b5, 1.9, false), 150);
-  } else if (step === 1) {
-    gsap.to(camera.position, { x: -8, y: 14, z: 66, duration: 1.6, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x7f1d1d);
-    gsap.to(serverCoreMat, { opacity: 0.72, duration: 0.8 });
-    serverMat.color.setHex(0xfca5a5);
-    serverHaloMat.color.setHex(0xef4444);
-    gsap.to(serverHaloMat, { opacity: 0.14, duration: 0.8 });
-    orbitalRings.forEach((ring) => {
-      ring.material.color.setHex(0xf87171);
-      gsap.to(ring.material, { opacity: 0.45, duration: 0.8 });
-    });
-    streamMat.color.setHex(0xfca5a5);
-    gsap.to(streamMat, { opacity: 0.32, duration: 0.6 });
-    edgeNodes.forEach((node) => gsap.to(node.material, { opacity: 0, duration: 0.8 }));
-    gsap.to(lineMaterial, { opacity: 0, duration: 0.8 });
-    packetInterval = setInterval(() => spawnExternalPacket(0xfca5a5, 1.0, true), 65);
-    shakeInterval = setInterval(() => {
-      serverNode.position.x = (Math.random() - 0.5) * 0.9;
-      serverNode.position.y = (Math.random() - 0.5) * 0.9;
-      serverCore.position.x = serverNode.position.x;
-      serverCore.position.y = serverNode.position.y;
-      serverHalo.position.x = serverNode.position.x;
-      serverHalo.position.y = serverNode.position.y;
-    }, 55);
-  } else if (step === 2) {
-    gsap.to(camera.position, { x: 0, y: 24, z: 72, duration: 1.8, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x1e3a5f);
-    gsap.to(serverCoreMat, { opacity: 0.38, duration: 1.2 });
-    serverMat.color.setHex(0x00f0b5);
-    serverHaloMat.color.setHex(0x00f0b5);
-    gsap.to(serverHaloMat, { opacity: 0.08, duration: 1 });
-    orbitalRings.forEach((ring) => {
-      ring.material.color.setHex(ring.userData.baseColor);
-      gsap.to(ring.material, { opacity: 0.24, duration: 1 });
-    });
-    gsap.to(streamMat, { opacity: 0.0, duration: 0.8 });
-    lineMaterial.color.setHex(0x64748b);
-    gsap.to(lineMaterial, { opacity: 0.07, duration: 1.2 });
-    edgeNodes.forEach((node, i) => {
-      node.material.color.setHex(0x94a3b8);
-      node.scale.set(0.1, 0.1, 0.1);
-      gsap.to(node.material, { opacity: 0.52, duration: 0.8, delay: i * 0.007 });
-      gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: "back.out", delay: i * 0.007 });
-    });
-  } else if (step === 3) {
-    gsap.to(camera.position, { x: 12, y: 14, z: 62, duration: 1.8, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x0f172a);
-    gsap.to(serverCoreMat, { opacity: 0.22, duration: 1 });
-    serverHaloMat.color.setHex(0x64748b);
-    gsap.to(serverHaloMat, { opacity: 0.05, duration: 1 });
-    orbitalRings.forEach((ring) => gsap.to(ring.material, { opacity: 0.16, duration: 1 }));
-    gsap.to(streamMat, { opacity: 0.0, duration: 0.6 });
-    gsap.to(lineMaterial, { opacity: 0.025, duration: 1 });
-    edgeNodes.forEach((node) => {
-      node.material.color.setHex(0x00f0b5);
-      gsap.killTweensOf(node.material);
-      gsap.killTweensOf(node.scale);
-      gsap.to(node.material, { opacity: 0.82, duration: 0.6 + Math.random() * 0.8, yoyo: true, repeat: -1 });
-      gsap.to(node.scale, { x: 1.38, y: 1.38, z: 1.38, duration: 0.6 + Math.random() * 0.8, yoyo: true, repeat: -1 });
-    });
-  } else if (step === 4) {
-    gsap.to(camera.position, { x: 0, y: 18, z: 74, duration: 1.8, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x00f0b5);
-    gsap.to(serverCoreMat, { opacity: 0.6, duration: 0.8, yoyo: true, repeat: -1 });
-    serverMat.color.setHex(0x00f0b5);
-    serverHaloMat.color.setHex(0x6ee7b7);
-    gsap.to(serverHaloMat, { opacity: 0.12, duration: 0.8 });
-    orbitalRings.forEach((ring) => {
-      ring.material.color.setHex(0x6ee7b7);
-      gsap.to(ring.material, { opacity: 0.34, duration: 0.8 });
-    });
-    gsap.to(streamMat, { opacity: 0.08, duration: 0.8 });
-    lineMaterial.color.setHex(0x00f0b5);
-    gsap.to(lineMaterial, { opacity: 0.12, duration: 1 });
-    edgeNodes.forEach((node) => {
-      gsap.killTweensOf(node.material);
-      gsap.killTweensOf(node.scale);
-      node.material.color.setHex(0x94a3b8);
-      gsap.to(node.material, { opacity: 0.55, duration: 0.9 });
-      gsap.to(node.scale, { x: 1, y: 1, z: 1, duration: 0.9 });
-    });
-    packetInterval = setInterval(() => spawnInternalPacket(false, 0x00f0b5, 0.55), 48);
-  } else if (step === 5) {
-    gsap.to(camera.position, { x: -6, y: 24, z: 84, duration: 1.8, ease: "power2.inOut" });
-    serverCoreMat.color.setHex(0x1e3a5f);
-    gsap.to(serverCoreMat, { opacity: 0.52, duration: 1.4 });
-    serverMat.color.setHex(0x00f0b5);
-    serverHaloMat.color.setHex(0x93c5fd);
-    gsap.to(serverHaloMat, { opacity: 0.1, duration: 1.4 });
-    orbitalRings.forEach((ring) => {
-      ring.material.color.setHex(ring.userData.baseColor);
-      gsap.to(ring.material, { opacity: 0.3, duration: 1.4 });
-    });
-    gsap.to(streamMat, { opacity: 0.06, duration: 1.4 });
-    lineMaterial.color.setHex(0x64748b);
-    gsap.to(lineMaterial, { opacity: 0.09, duration: 1.4 });
-    edgeNodes.forEach((node) => {
-      gsap.killTweensOf(node.material);
-      gsap.killTweensOf(node.scale);
-      node.material.color.setHex(0xf2f5f8);
-      gsap.to(node.material, { opacity: 0.48, duration: 1.4 });
-      gsap.to(node.scale, { x: 1.05, y: 1.05, z: 1.05, duration: 1.4 });
-    });
-    packetInterval = setInterval(() => spawnInternalPacket(true, 0x93c5fd, 0.72), 70);
-  }
-}
-
-let disablePostProcessing = window.innerWidth < 768;
+let reduceMotionStep = false;
 window.addEventListener("fpsDowngrade", () => {
-  disablePostProcessing = true;
+  reduceMotionStep = true;
 });
 
 let isPaused = document.hidden;
@@ -484,17 +473,17 @@ function animate() {
   }
   rafId = requestAnimationFrame(animate);
 
-  networkGroup.rotation.y += 0.001;
+  networkGroup.rotation.y += reduceMotionStep ? 0.0005 : 0.001;
   serverNode.rotation.x += 0.004;
   serverNode.rotation.y += 0.004;
 
   const t = performance.now() * 0.001;
-  const pulse = 1 + Math.sin(t * 1.9) * 0.045;
+  const pulse = 1 + Math.sin(t * 1.9) * 0.04;
   serverHalo.scale.set(pulse, pulse, pulse);
   orbitalRings.forEach((ring, idx) => {
     ring.rotation.z += ring.userData.speed;
     ring.rotation.y += ring.userData.speed * 0.42;
-    const rPulse = 1 + Math.sin(t * (1.5 + idx * 0.35) + idx) * 0.025;
+    const rPulse = 1 + Math.sin(t * (1.5 + idx * 0.35) + idx) * 0.02;
     ring.scale.set(rPulse, rPulse, rPulse);
   });
   streamGroup.rotation.y -= 0.003;
@@ -516,11 +505,7 @@ function animate() {
     }
   });
 
-  if (disablePostProcessing) {
-    renderer.render(scene, camera);
-  } else {
-    composer.render();
-  }
+  renderer.render(scene, camera);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -535,6 +520,5 @@ animate();
 window.addEventListener("resize", () => {
   applySplitStageOffset();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x05070a, 1);
-  composer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x0e0f11, 1);
 });
